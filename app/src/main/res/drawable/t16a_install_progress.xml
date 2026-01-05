@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/drawable/install_progress.xml -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 圆形进度条背景 -->
+    <item android:id="@android:id/background">
+        <shape
+            android:innerRadius="20dp"
+            android:thickness="4dp"
+            android:useLevel="false"
+            android:shape="ring">
+            <solid android:color="#334D4D4D" />
+        </shape>
+    </item>
+
+    <!-- 圆形进度条进度 -->
+    <item android:id="@android:id/progress">
+        <rotate
+            android:fromDegrees="0"
+            android:toDegrees="360">
+            <shape
+                android:innerRadius="20dp"
+                android:thickness="4dp"
+                android:shape="ring">
+                <gradient
+                    android:startColor="#FF34A853"
+                    android:centerColor="#FF4285F4"
+                    android:endColor="#FF34A853"
+                    android:type="sweep" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 使用dp单位更推荐，但如果必须用px -->
+    <corners>
+        <corners
+            android:topLeftRadius="32px"
+            android:topRightRadius="32px"
+            android:bottomLeftRadius="32px"
+            android:bottomRightRadius="32px" />
+    </corners>
+
+    <solid android:color="@color/t16a_uninstall_bg_color" />
+</shape>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/t16a_tab_text_all_apps_color" android:state_selected="true" />
+    <item android:color="@color/t16a_tab_text_all_apps_color" android:state_checked="true" />
+    <item android:color="@color/t16a_app_txt_default_color" /> <!-- 默认状态 -->
+</selector>

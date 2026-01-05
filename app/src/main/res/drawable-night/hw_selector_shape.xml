@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 阴影层 -->
+    <item
+        android:left="2dp"
+        android:top="12dp"
+        android:right="2dp"
+        android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#1f000000" />
+            <corners android:radius="32dp" />
+        </shape>
+    </item>
+
+    <!-- 主要内容层 - 确保完全覆盖阴影层 -->
+    <item
+        android:left="0dp"
+        android:top="0dp"
+        android:right="0dp"
+        android:bottom="0dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/t16a_dialog_bg" />
+            <corners android:radius="32dp" />
+        </shape>
+    </item>
+
+</layer-list>

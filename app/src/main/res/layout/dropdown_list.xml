@@ -1,0 +1,17 @@
+<!-- dropdown_list.xml -->
+<LinearLayout android:id="@+id/ll_popHW_bg"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/hw_selector_shape"
+    android:elevation="8dp">
+
+    <ListView
+        android:id="@+id/dropdownListView"
+        android:layout_width="660px"
+        android:layout_height="wrap_content"
+        android:divider="@color/t16a_dialog_listview_divider"
+        android:dividerHeight="2dp" />
+
+</LinearLayout>

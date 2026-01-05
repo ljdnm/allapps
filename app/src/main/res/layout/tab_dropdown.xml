@@ -1,0 +1,35 @@
+<!-- tab_dropdown.xml -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="25px"
+    android:paddingEnd="25px"
+    android:minWidth="143px">
+
+    <TextView
+        android:id="@+id/tabText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="HUAWEI HiCar"
+        android:textSize="42px"
+        android:minWidth="100px"
+        android:textColor="@color/app_item_txt_color"
+
+        android:maxLines="1"
+        android:singleLine="true"
+        android:ellipsize="none"
+    android:includeFontPadding="false"/>
+
+    <ImageView
+        android:id="@+id/arrowIcon"
+        android:layout_width="60px"
+        android:layout_height="54px"
+        android:layout_marginStart="25px"
+        android:layout_gravity="center_vertical"
+        android:src="@drawable/ic_arrow_drop_down"
+        android:contentDescription="下拉箭头" />
+
+</LinearLayout>

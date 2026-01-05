@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.chery.allapps.t16a.ui.view.PageRecyclerView
+        android:id="@+id/cusom_swipe_view"
+        android:layout_marginTop="64px"
+        android:layout_marginLeft="0px"
+        android:layout_width="match_parent"
+        android:background="@color/transparent"
+        android:layout_height="900px" />
+
+    <com.chery.allapps.t16a.ui.view.PageIndicatorView
+        android:id="@+id/indicator"
+        android:layout_width="match_parent"
+        android:layout_marginBottom="20px"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_alignParentBottom="true"
+        android:gravity="center"
+        android:padding="8dp"/>
+
+</RelativeLayout>

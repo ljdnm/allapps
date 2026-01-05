@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+
+    <!--    t16A-->
+    <color name="t16a_tab_all_apps_color">#3A77F0</color>
+    <color name="t16a_tab_text_all_apps_color">#ff121519</color>
+    <color name="t16a_tab_text_select_all_apps_color">#cc121519</color>
+    <color name="t16a_all_apps_bg_color">#ffe9ecf1</color>
+    <color name="t16a_app_txt_default_color">#cc121519</color>
+    <color name="t16a_uninstall_bg_color">#FAFCFF</color>
+    <!-- 状态颜色 -->
+    <color name="green">#FF4CAF50</color>
+    <color name="red">#FFF44336</color>
+    <color name="blue">#FF2196F3</color>
+    <color name="orange">#FFFF9800</color>
+    <color name="yellow">#FFFFEB3B</color>
+    <color name="app_item_txt_color">#121519</color>
+    <color name="t16a_dialog_bg">#ffe9ecf1</color>
+    <color name="t16a_dialog_listview_divider">#66e9ecf1</color>
+    <color name="t16a_lv_item_txt_day_color">#121519</color>     <!--    day-->
+    <color name="t16a_lv_item_txt_night_color">#FAFCFF</color>
+    <color name="t16a_uninstall_but_bg_color">#E9ECF1</color>  <!--    night,-->
+
+
+
+    <color name="transparent">#00000000</color>
+</resources>

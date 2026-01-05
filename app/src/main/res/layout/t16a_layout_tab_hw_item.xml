@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="25px"
+    android:paddingEnd="25px"
+    android:minWidth="143px">
+
+    <TextView
+        android:id="@+id/t16a_tabText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:minWidth="120dp"
+        android:text="HUAWEI HiCar"
+        android:layout_marginEnd="8dp"/>
+    <ImageView
+        android:id="@+id/arrowIcon"
+        android:layout_width="30px"
+        android:layout_height="24px"
+        android:layout_marginEnd="8dp"
+        android:layout_gravity="center"
+        android:src="@drawable/ic_arrow_drop_down"
+        android:contentDescription="下拉箭头"/>
+</LinearLayout>

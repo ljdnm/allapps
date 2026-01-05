@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 使用dp单位更推荐，但如果必须用px -->
+    <corners>
+        <corners
+            android:topLeftRadius="16px"
+            android:topRightRadius="16px"
+            android:bottomLeftRadius="16px"
+            android:bottomRightRadius="16px" />
+    </corners>
+
+    <solid android:color="#E24F4F" />
+</shape>

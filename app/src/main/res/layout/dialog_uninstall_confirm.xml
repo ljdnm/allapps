@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="1176px"
+    android:layout_height="502px"
+    android:orientation="vertical"
+    android:background="@drawable/dialog_background_round_32"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="确认卸载"
+        android:textSize="36px"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginTop="136px" />
+
+    <TextView
+        android:id="@+id/message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="16px"
+        android:gravity="center"
+        android:visibility="gone"
+        android:layout_marginBottom="20dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="148px"
+
+        android:gravity="center">
+        <TextView
+            android:id="@+id/btn_confirm"
+            android:layout_width="444px"
+            android:layout_height="96px"
+            android:gravity="center"
+            android:textSize="36px"
+            android:text="确认"
+            android:background="@drawable/dialog_button_round_16"
+            />
+
+        <TextView
+            android:id="@+id/btn_cancel"
+            android:layout_width="444px"
+            android:layout_height="96px"
+            android:textSize="36px"
+            android:gravity="center"
+            android:text="取消"
+            android:layout_marginLeft="48px"
+            android:background="@drawable/dialog_button_white_round_16" />
+    </LinearLayout>
+
+</LinearLayout>

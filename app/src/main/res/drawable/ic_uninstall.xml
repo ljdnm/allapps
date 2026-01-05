@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="45dp"
+    android:viewportWidth="45"
+    android:viewportHeight="45">
+
+    <!-- 梯形桶身 - 上宽下窄 -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M13,18
+                         L32,18
+                         L29,32
+                         L16,32
+                         Z" />
+
+    <!-- 盖子 -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:pathData="M11,18 L34,18" />
+
+    <!-- 把手 -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:pathData="M18,18
+                         L18,12
+                         L27,12
+                         L27,18" />
+
+</vector>

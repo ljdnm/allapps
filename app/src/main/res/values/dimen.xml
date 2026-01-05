@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--    t16a-->
+    <dimen name="t16a_dimen_all_apps_tab_span">100dp</dimen>
+    <integer name="t16a_integer_all_apps_tab_span">105</integer>
+    <dimen name="t16a_dimen_all_apps_tab_margin_top">0dp</dimen>
+    <dimen name="t16a_dimen_all_apps_tab_tv_size">42px</dimen>
+    <integer name="t16a_integer_all_apps_item_max_line">1</integer>
+    <integer name="t16a_integer_all_apps_tab_text_font_weight">600</integer>
+    <dimen name="t16a_dimen_all_apps_tab_height">128dp</dimen>
+
+    <dimen name="dimen_all_apps_tab_span">62dp</dimen>
+    <integer name="integer_all_apps_tab_span">62</integer>
+</resources>

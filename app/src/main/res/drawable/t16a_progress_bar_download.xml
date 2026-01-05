@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 背景：黑灰色圆角矩形（占满容器） -->
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <solid android:color="#333333" /> <!-- 黑灰色背景 -->
+        </shape>
+    </item>
+
+    <!-- 进度：白灰色圆角矩形（纯垂直从下到上，无中心扩散） -->
+    <item
+        android:id="@android:id/progress"
+        android:gravity="bottom"
+        android:height="0dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <solid android:color="#E0E0E0" /> <!-- 白灰色进度 -->
+        </shape>
+    </item>
+</layer-list>

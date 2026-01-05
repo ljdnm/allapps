@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/t16a_apps_item_app.xml -->
+<com.chery.allapps.t16a.bean.AppItemView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="240px"
+    android:layout_height="268px"
+    android:orientation="vertical"
+    android:padding="0dp"
+    android:layout_marginBottom="48px"
+    android:background="@color/transparent">
+
+    <RelativeLayout
+        android:layout_width="156px"
+        android:layout_height="156px"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="24px">
+
+        <ImageView
+            android:id="@+id/icon_image"
+            android:layout_width="156px"
+            android:layout_height="156px"
+            android:scaleType="fitXY" />
+
+        <!-- 进度遮罩 -->
+        <View
+            android:id="@+id/progress_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#80000000"
+            android:visibility="gone" />
+
+        <!-- 安装进度条 -->
+        <ProgressBar
+            android:id="@+id/install_progress"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_centerInParent="true"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:progressDrawable="@drawable/t16a_install_progress"
+            android:indeterminate="false"
+            android:max="100"
+            android:progress="0"
+            android:visibility="gone" />
+
+        <!-- 下载进度条 -->
+<!--        <ProgressBar-->
+<!--            android:id="@+id/download_progress"-->
+<!--            android:layout_width="80dp"-->
+<!--            android:layout_height="8dp"-->
+<!--            android:layout_centerInParent="true"-->
+<!--            android:layout_marginTop="40dp"-->
+<!--            style="@android:style/Widget.ProgressBar.Horizontal"-->
+<!--            android:progressDrawable="@drawable/t16a_download_progress"-->
+<!--            android:indeterminate="false"-->
+<!--            android:max="100"-->
+<!--            android:progress="0"-->
+<!--            android:visibility="gone" />-->
+        <!-- 下载进度条 -->       <!-- 下载进度条（从下到上填充） -->
+        <com.chery.allapps.t16a.ui.view.PureVerticalProgressBar
+            android:id="@+id/download_progress"
+            android:layout_width="156px"
+            android:layout_height="156px"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
+
+            android:max="100"
+            android:progress="0"
+            android:visibility="gone"
+            android:layout_gravity="bottom"
+            android:layout_alignParentBottom="true"
+            android:progressDrawable="@drawable/t16a_progress_bar_download" />
+
+<!--        style="@android:style/Widget.ProgressBar.Horizontal"-->
+        <!-- 进度文本 -->
+        <TextView
+            android:id="@+id/progress_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:layout_marginTop="60dp"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:visibility="gone" />
+        <!-- 或者方式2: 自定义旋转图片 -->
+<!--        <ImageView-->
+<!--            android:id="@+id/loadingImage"-->
+<!--            android:layout_width="80dp"-->
+<!--            android:layout_height="80dp"-->
+<!--            android:layout_centerInParent="true"-->
+<!--            android:visibility="gone"-->
+<!--            android:src="@drawable/ic_loading" />-->
+        <!-- 安装转圈动画（默认隐藏） -->
+        <ImageView
+            android:id="@+id/loadingImage"
+            android:layout_width="100px"
+            android:layout_height="100px"
+            android:layout_centerInParent="true"
+            android:src="@drawable/t16a_loading_circle"
+            android:visibility="gone" />
+        <!-- 新消息红点 -->
+        <View
+            android:id="@+id/new_badge"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_alignTop="@id/icon_image"
+            android:layout_alignEnd="@id/icon_image"
+            android:background="@drawable/t16a_red_dot"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/drag_icon_overlay"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:visibility="gone"
+            android:elevation="5dp" />
+
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/app_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/app_item_txt_color"
+        android:maxWidth="240px"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="36px"
+        android:includeFontPadding="false"
+        android:layout_gravity="center_horizontal"/>
+
+</com.chery.allapps.t16a.bean.AppItemView>
