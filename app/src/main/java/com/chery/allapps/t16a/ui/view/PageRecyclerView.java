@@ -52,7 +52,7 @@ public class PageRecyclerView extends RecyclerView {
     // 默认初始化
     private void defaultInit(Context context) {
         this.mContext = context;
-        setLayoutManager(new HorizontalPager6Col3RowLayoutManager(mContext));
+        setLayoutManager(new VerticalPager6Col3RowLayoutManager(mContext));
         setOverScrollMode(OVER_SCROLL_NEVER);
     }
 
@@ -65,9 +65,7 @@ public class PageRecyclerView extends RecyclerView {
     public void setPageSize(int spanRow, int spanColumn) {
         this.spanRow = spanRow <= 0 ? this.spanRow : spanRow;
         this.spanColumn = spanColumn <= 0 ? this.spanColumn : spanColumn;
-//        setLayoutManager(new AutoGridLayoutManager(
-//                mContext, this.spanRow, AutoGridLayoutManager.HORIZONTAL, false));
-        setLayoutManager(new HorizontalPager6Col3RowLayoutManager(mContext));
+        setLayoutManager(new VerticalPager6Col3RowLayoutManager(mContext));
     }
 
     //    /**
@@ -155,7 +153,7 @@ public class PageRecyclerView extends RecyclerView {
                 }
                 isMoveTriggered=false;
 
-                HorizontalPager6Col3RowLayoutManager layoutManager = (HorizontalPager6Col3RowLayoutManager) getLayoutManager();
+                VerticalPager6Col3RowLayoutManager layoutManager = (VerticalPager6Col3RowLayoutManager) getLayoutManager();
                 if (layoutManager != null) {
                     layoutManager.onScrollStateChanged(RecyclerView.SCROLL_STATE_IDLE); // 强制触发对齐
                 }
@@ -190,9 +188,9 @@ public class PageRecyclerView extends RecyclerView {
 
     // 在defaultInit或setLayoutManager后设置
     private void setupLayoutManagerListener() {
-        HorizontalPager6Col3RowLayoutManager layoutManager = (HorizontalPager6Col3RowLayoutManager) getLayoutManager();
+        VerticalPager6Col3RowLayoutManager layoutManager = (VerticalPager6Col3RowLayoutManager) getLayoutManager();
         if (layoutManager != null) {
-            layoutManager.setOnPageChangeListener(new HorizontalPager6Col3RowLayoutManager.OnPageChangeListener() {
+            layoutManager.setOnPageChangeListener(new VerticalPager6Col3RowLayoutManager.OnPageChangeListener() {
                 @Override
                 public void onPageChanged(int currentPage, int totalPages) {
                     // 同步指示器（currentPage从0开始，指示器需-1）
@@ -214,7 +212,7 @@ public class PageRecyclerView extends RecyclerView {
     @Override
     public void setLayoutManager(@Nullable LayoutManager layout) {
         super.setLayoutManager(layout);
-        if (layout instanceof HorizontalPager6Col3RowLayoutManager) {
+        if (layout instanceof VerticalPager6Col3RowLayoutManager) {
             setupLayoutManagerListener();
         }
     }

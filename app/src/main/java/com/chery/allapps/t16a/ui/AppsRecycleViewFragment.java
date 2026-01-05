@@ -37,6 +37,7 @@ import com.chery.allapps.t16a.ui.view.CallBack;
 import com.chery.allapps.t16a.ui.view.HorizontalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.ui.view.PageIndicatorView;
 import com.chery.allapps.t16a.ui.view.PageRecyclerView;
+import com.chery.allapps.t16a.ui.view.VerticalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.utils.LogUtils;
 import com.google.android.material.tabs.TabLayout;
 
@@ -790,8 +791,8 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
         super.onResume();
         // 恢复RecyclerView的LayoutManager状态
         if (allAppsRecyclerView != null) {
-            HorizontalPager6Col3RowLayoutManager layoutManager =
-                    (HorizontalPager6Col3RowLayoutManager) allAppsRecyclerView.getLayoutManager();
+            VerticalPager6Col3RowLayoutManager layoutManager =
+                    (VerticalPager6Col3RowLayoutManager) allAppsRecyclerView.getLayoutManager();
             if (layoutManager != null) {
                 // 强制重新计算页面宽度和滚动偏移
                 layoutManager.requestLayout();
