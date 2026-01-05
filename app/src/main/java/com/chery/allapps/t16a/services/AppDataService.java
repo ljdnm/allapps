@@ -42,10 +42,16 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class AppDataService extends Service {
+// 移除Service继承
+public class AppDataService {
     private static final String TAG = "ljd down drag AppDataService";
     private static final int NOTIFICATION_ID = 1001;
-
+    private static final String CHANNEL_ID = "app_data_service_channel";
+    
+    // 添加单例实例
+    private static volatile AppDataService INSTANCE;
+    
+    private Context context;
     private AppDatabase appDatabase;
     private AppQueryService appQueryService;
     private AppInstallBroadCastReceiver installManager;
@@ -54,76 +60,82 @@ public class AppDataService extends Service {
     private ExecutorService executorService = Executors.newSingleThreadExecutor();
     private Handler mainHandler = new Handler(Looper.getMainLooper());
     private AppCenterService appCenterService;
-    private static final String CHANNEL_ID = "app_data_service_channel";
     private AppVersionManagerWrapper appVersionManager;
     private boolean isConnected = false;
-
-    public interface AppDataListener {
-        // 应用列表相关
-        void onAppsLoaded(List<AppInfo> apps);
-        void onAppPositionChanged();
-
-        // 下载相关回调
-        void onDownloadStart(String packageName, String appName, boolean isUpdate);
-        void onDownloadProgress(String packageName, String softwareName,String softwareIcon,int progress, int status,long totalSize, long downloadedSize);
-        void onDownloadComplete(String packageName);
-        void onDownloadFailed(String packageName);
-
-        // 安装相关回调
-        void onInstallStart(String packageName, boolean isUpdate);
-        void onInstallProgress(String packageName, int progress);
-        void onInstallComplete(String packageName);
-        void onInstallFailed(String packageName);
-
-        // 应用状态变化（统一回调，可选）
-        void onAppStateChanged(AppInfo appInfo);
-
-        // 原有的简化方法（保持兼容）
-//        void onAppInstalled(AppInfo appInfo);
-        void onAppUninstalled(String packageName);
-        void onAppProgressChanged(String packageName, int progress);
-
-        void onUninstallComplete(String packageName);
+    private boolean isInitialized = false;
+    
+    // 私有构造方法
+    private AppDataService(Context context) {
+        this.context = context.getApplicationContext();
     }
-
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        LogUtils.d(TAG, "AppDataService created");
-
-        appDatabase = AppDatabase.getInstance(this);
-        appQueryService = new AppQueryService(this);
-        installManager = new AppInstallBroadCastReceiver(this);
+    
+    // 获取单例实例
+    public static AppDataService getInstance(Context context) {
+        if (INSTANCE == null) {
+            synchronized (AppDataService.class) {
+                if (INSTANCE == null) {
+                    INSTANCE = new AppDataService(context);
+                }
+            }
+        }
+        return INSTANCE;
+    }
+    
+    // 初始化方法，替代onCreate
+    public void initialize() {
+        if (isInitialized) return;
+        
+        LogUtils.d(TAG, "AppDataService initialized");
+        
+        appDatabase = AppDatabase.getInstance(context);
+        appQueryService = new AppQueryService(context);
+        installManager = new AppInstallBroadCastReceiver(context);
         appCenterService = AppCenterService.getInstance();
+        
         mainHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-////                initializeAppManager();
-//                handleAppCenterStatus(new AppCenterAppInfo("com.test.kkk","测试app",0,0));
+                // 原有的延迟任务
             }
-        },10000);
-
-        // 初始化应用中心服务
-//        appCenterService.init(this, new AppCenterService.ConnectionCallback() {
-//            @Override
-//            public void onConnected(boolean isConnected) {
-//                if (isConnected) {
-//                    LogUtils.d(TAG, "AppCenterService connected successfully");
-//                    // 连接成功后获取应用列表
-//                    loadAppCenterApps();
-//                } else {
-//                    Toast.makeText(TAG, "AppCenterService connection failed");
-//                }
-//            }
-//        });
+        }, 10000);
+        
         // 注册安装监听器
         setupInstallListeners();
-
-        createNotificationChannel();
-        startForegroundService();
+        
+        // 不再需要前台服务
         loadAllApps();
-//        initializeAppManager();
+        
+        isInitialized = true;
     }
+    
+    // 移除Service相关方法
+    // @Override
+    // public void onCreate() { ... }
+    
+    // @Override
+    // public IBinder onBind(Intent intent) {
+    //     return new AppDataBinder();
+    // }
+    
+    // public class AppDataBinder extends Binder {
+    //     public AppDataService getService() {
+    //         return AppDataService.this;
+    //     }
+    // }
+    
+    // @Override
+    // public void onDestroy() { ... }
+    
+    // 修改需要Context的方法
+//    private void createNotificationChannel() {
+//        // 不再需要通知渠道
+//    }
+//
+//    private void startForegroundService() {
+//        // 不再需要前台服务
+//    }
+    
+    // 其他方法保持不变
     private void loadAppCenterApps() {
         appCenterService.getAppList(new AppCenterService.AppListCallback() {
             @Override
@@ -206,7 +218,7 @@ public class AppDataService extends Service {
     private void initializeTestAppCenter() {
         // 测试代码
         appCenterService = AppCenterService.getInstance();
-        appCenterService.init(this, new AppCenterService.ConnectionCallback() {
+        appCenterService.init(context, new AppCenterService.ConnectionCallback() {
             @Override
             public void onConnected(boolean isConnected) {
                 LogUtils.d("ljd down AppDataService", "initializeTestAppCenter onConnected" );
@@ -485,63 +497,13 @@ public class AppDataService extends Service {
                     NotificationManager.IMPORTANCE_LOW
             );
             channel.setDescription("Service for managing app data");
-            NotificationManager manager = getSystemService(NotificationManager.class);
-            manager.createNotificationChannel(channel);
+//            NotificationManager manager = getSystemService(NotificationManager.class);
+//            manager.createNotificationChannel(channel);
         }
     }
 
-    private void startForegroundService() {
-        Notification notification = createNotification();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android 11+ 需要指定前台服务类型
-            startForeground(NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-        } else {
-            // Android 10 及以下版本
-            startForeground(NOTIFICATION_ID, notification);
-        }
-    }
 
-    private Notification createNotification() {
-        Intent notificationIntent = new Intent(this, AppDataService.class);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this,
-                0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
-
-        return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("App Data Service")
-                .setContentText("Managing application data...")
-                .setSmallIcon(R.drawable.ic_carlink_tip)
-                .setContentIntent(pendingIntent)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build();
-    }
-    private void startForegroundService1() {
-        NotificationChannel channel = null;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            channel = new NotificationChannel(
-                    "app_data_channel",
-                    "应用数据服务",
-                    NotificationManager.IMPORTANCE_LOW
-            );
-        }
-
-        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                manager.createNotificationChannel(channel);
-            }
-        }
-
-        Notification notification = new NotificationCompat.Builder(this, "app_data_channel")
-                .setContentTitle("应用数据服务")
-                .setContentText("正在监控应用状态")
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build();
-
-        startForeground(NOTIFICATION_ID, notification);
-    }
     private  void installedCompletedloadThisApp(String packageName){
         for (int i = 0; i < allApps.size(); i++) {
             if(allApps.get(i).packageName.equals(packageName)){
@@ -860,10 +822,7 @@ public class AppDataService extends Service {
         return null;
     }
 
-    @Override
-    public IBinder onBind(Intent intent) {
-        return new AppDataBinder();
-    }
+
 
     public class AppDataBinder extends Binder {
         public AppDataService getService() {
@@ -871,9 +830,9 @@ public class AppDataService extends Service {
         }
     }
 
-    @Override
+//    @Override
     public void onDestroy() {
-        super.onDestroy();
+//        super.onDestroy();
         if (installManager != null) {
             installManager.cleanup();
         }

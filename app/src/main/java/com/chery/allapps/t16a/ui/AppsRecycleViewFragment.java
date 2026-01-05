@@ -25,6 +25,7 @@ import com.chery.allapps.R;
 import com.chery.allapps.t16a.appcenter.AppCenterService;
 import com.chery.allapps.t16a.bean.AppInfo;
 import com.chery.allapps.t16a.bean.AppInstallStatus;
+import com.chery.allapps.t16a.services.AppDataListener;
 import com.chery.allapps.t16a.services.AppDataService;
 import com.chery.allapps.t16a.ui.drag.AppRecycleViewUninstallManager;
 import com.chery.allapps.t16a.ui.drag.CrossPageRecycleViewDragManager;
@@ -44,7 +45,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class AppsRecycleViewFragment extends Fragment implements AppDataService.AppDataListener {
+public class AppsRecycleViewFragment extends Fragment implements AppDataListener {
 
     private static final String TAG = "ljd down drag AppsRecycleViewFragment";
 
@@ -80,23 +81,32 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataService.
     // 存储正在下载/安装的应用
     private Map<String, AppInfo> installingApps = new HashMap<>();
 
+//    @Override
+    // newInstance方法保持不变
+    public static AppsRecycleViewFragment newInstance(AppDataService appDataService) {
+    LogUtils.d(TAG, "AppsRecycleViewFragment  newInstance=");
+    AppsRecycleViewFragment fragment = new AppsRecycleViewFragment();
+    return fragment;
+    }
+    
+    // onViewCreated方法
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        LogUtils.d(TAG, "=== onViewCreated ===");
-        LogUtils.d(TAG, "Screen width: " + getScreenWidth());
-
-        initViews(view);
-
-        dragController = new DragController();
-        if (appDataService != null) {
-            dragController.setAppDataService(appDataService);
-        }
-
-        if (appDataService != null) {
-            appDataService.addListener(this);
-        }
+    super.onViewCreated(view, savedInstanceState);
+    
+    LogUtils.d(TAG, "=== onViewCreated ===");
+    LogUtils.d(TAG, "Screen width: " + getScreenWidth());
+    
+    initViews(view);
+    
+    dragController = new DragController();
+    if (appDataService != null) {
+        dragController.setAppDataService(appDataService);
+    }
+    
+    if (appDataService != null) {
+        appDataService.addListener(this);
+    }
     }
 
     @Nullable
@@ -259,12 +269,11 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataService.
     }
 
     // 添加newInstance方法
-    public static AppsRecycleViewFragment newInstance(AppDataService appDataService) {
-        LogUtils.d(TAG, "AppsRecycleViewFragment  newInstance=" );
-        AppsRecycleViewFragment fragment = new AppsRecycleViewFragment();
-        // 可以通过Bundle传递数据，或者通过setter方法设置
-        return fragment;
-    }
+//    public static AppsRecycleViewFragment newInstance(AppDataService appDataService) {
+//        LogUtils.d(TAG, "AppsRecycleViewFragment  newInstance=");
+//        AppsRecycleViewFragment fragment = new AppsRecycleViewFragment();
+//        return fragment;
+//    }
 
     // 或者添加setter方法
     public void setAppDataService(AppDataService appDataService) {

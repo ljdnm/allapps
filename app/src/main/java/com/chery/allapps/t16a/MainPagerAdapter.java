@@ -24,31 +24,25 @@ public class MainPagerAdapter extends FragmentStateAdapter {
 
     public MainPagerAdapter(@NonNull FragmentActivity fragmentActivity, AppDataService appDataService, ViewPager2 viewPager) {
         super(fragmentActivity);
-        LogUtils.d(TAG, "MainPagerAdapter:构造 " );
-        this.fragmentActivity=fragmentActivity;
+        LogUtils.d(TAG, "MainPagerAdapter:构造 ");
+        this.fragmentActivity = fragmentActivity;
         this.appDataService = appDataService;
-        this.rootViewpager=viewPager;
-//        AppsRecycleViewFragment frag= getInstance(fragmentActivity.getSupportFragmentManager());
-//        if(frag!=null){
-//            frag.setAppDataService(appDataService); // 确保设置service
-//            frag.setRootViewpager(rootViewpager); // 确保设置service
-//            currentFragment=frag;
-//        }
+        this.rootViewpager = viewPager;
     }
 
     @NonNull
     @Override
     public Fragment createFragment(int position) {
-        LogUtils.d(TAG, "MainPagerAdapter:createFragment  position=" +position);
+        LogUtils.d(TAG, "MainPagerAdapter:createFragment  position=" + position);
         if (position == 0) {
             AppsRecycleViewFragment fragment = AppsRecycleViewFragment.newInstance(appDataService);
-            fragment.setAppDataService(appDataService); // 确保设置service
-            fragment.setRootViewpager(rootViewpager); // 确保设置service
-            currentFragment=fragment;
+            fragment.setAppDataService(appDataService);
+            fragment.setRootViewpager(rootViewpager);
+            currentFragment = fragment;
             return fragment;
         } else {
             HardwareFragment fragment = HardwareFragment.newInstance(currentHardwareType);
-            currentFragment=fragment;
+            currentFragment = fragment;
             return fragment;
         }
     }

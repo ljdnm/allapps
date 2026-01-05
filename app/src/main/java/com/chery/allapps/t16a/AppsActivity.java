@@ -55,34 +55,31 @@ public class AppsActivity extends AppCompatActivity {
     };
     private int currentHardwareType = 0;
 
-    private ServiceConnection serviceConnection = new ServiceConnection() {
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder service) {
-            LogUtils.d(TAG, "AppDataService connected");
-            AppDataService.AppDataBinder binder = (AppDataService.AppDataBinder) service;
-            appDataService = binder.getService();
-            serviceBound = true;
-            
-            setupViewPager();
-        }
-        
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            LogUtils.d(TAG, "AppDataService disconnected");
-            serviceBound = false;
-            appDataService = null;
-        }
-    };
+    // 移除ServiceConnection相关代码
+    // private ServiceConnection serviceConnection = new ServiceConnection() { ... };
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(getResources().getColor(R.color.t16a_all_apps_bg_color));
         setContentView(R.layout.activity_apps);
-
+    
         initViews();
-        bindAppDataService();
+        // 直接获取并初始化AppDataService
+        appDataService = AppDataService.getInstance(this);
+        appDataService.initialize();
+        setupViewPager();
         LogUtils.d(TAG,"AppsActivity onCreate ");
+    }
+    
+    // 移除bindAppDataService方法
+    // private void bindAppDataService() { ... }
+    
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // 不再需要解绑服务
+        LogUtils.d(TAG,"AppsActivity onDestroy ");
     }
 
 
@@ -121,10 +118,7 @@ public class AppsActivity extends AppCompatActivity {
 //       LogUtils.d(TAG,"AppsActivity onBackPressed ");
 //    }
 
-    private void bindAppDataService() {
-        Intent intent = new Intent(this, AppDataService.class);
-        bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
-    }
+
 
     private void setupViewPager() {
         try {
@@ -162,14 +156,7 @@ public class AppsActivity extends AppCompatActivity {
 
 
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        if (serviceBound) {
-            unbindService(serviceConnection);
-        }
-        LogUtils.d(TAG,"AppsActivity onDestroy ");
-    }
+
 
     @Override
     public void onRestoreInstanceState(@Nullable Bundle savedInstanceState, @Nullable PersistableBundle persistentState) {
