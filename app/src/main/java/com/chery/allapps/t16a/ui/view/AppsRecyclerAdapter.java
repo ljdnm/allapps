@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chery.allapps.R;
 import com.chery.allapps.t16a.bean.AppInfo;
 import com.chery.allapps.t16a.bean.AppInstallStatus;
+import com.chery.allapps.t16a.ui.AppsContainerView;
 import com.chery.allapps.t16a.ui.AppsRecycleViewFragment;
 import com.chery.allapps.t16a.ui.drag.AppRecycleViewUninstallManager;
 import com.chery.allapps.t16a.ui.drag.DragController;
@@ -48,11 +49,11 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     private AppRecycleViewUninstallManager uninstallManager;
     private DragController dragController;
-    AppsRecycleViewFragment appsRecycleViewFragment;
+    AppsContainerView appsRecycleViewFragment;
     private Map<String, AppInfo> installingApps = new ConcurrentHashMap<>();
 
 
-    public AppsRecyclerAdapter(List<AppInfo> data, CallBack callBack, int row, int col, PageRecyclerView  pageRecyclerView, DragController dragController, AppsRecycleViewFragment appsRecycleViewFragment) {
+    public AppsRecyclerAdapter(List<AppInfo> data, CallBack callBack, int row, int col, PageRecyclerView  pageRecyclerView, DragController dragController, AppsContainerView appsRecycleViewFragment) {
             this.dataList = data;
             this.mCallBack = callBack;
             spanColumn=col;
@@ -174,10 +175,10 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         private View progressOverlay;
         private TextView progressText;
         private PureVerticalProgressBar  downloadProgress;
-        AppsRecycleViewFragment appsRecycleViewFragment;
+        AppsContainerView appsRecycleViewFragment;
         private ImageView loadingImage;
         LinearLayout llAppitemRoot;
-        public AppViewHolder(@NonNull View itemView,AppsRecycleViewFragment appsRecycleViewFragment) {
+        public AppViewHolder(@NonNull View itemView, AppsContainerView appsRecycleViewFragment) {
             super(itemView);
             llAppitemRoot = itemView.findViewById(R.id.ll_appitem_root);
             appIcon = itemView.findViewById(R.id.app_icon);

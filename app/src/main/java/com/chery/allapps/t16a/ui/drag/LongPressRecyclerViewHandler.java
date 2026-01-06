@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chery.allapps.R;
 import com.chery.allapps.t16a.bean.AppInfo;
+import com.chery.allapps.t16a.ui.AppsContainerView;
 import com.chery.allapps.t16a.ui.AppsRecycleViewFragment;
 import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
 import com.chery.allapps.t16a.ui.view.PageRecyclerView;
@@ -39,11 +40,11 @@ public class LongPressRecyclerViewHandler {
     private LinearLayout ll_uninstall;
     private TabLayout tabLayout;
     private RecyclerView recyclerView;
-    private AppsRecycleViewFragment appsRecycleViewFragment;
+    private AppsContainerView appsRecycleViewFragment;
 
     public LongPressRecyclerViewHandler(Context context, ImageView blurOverlay, ImageView clearIcon,
                                         TextView uninstallButton, LinearLayout ll_uninstall,
-                                        TabLayout tabLayout, RecyclerView recyclerView, AppsRecycleViewFragment appsRecycleViewFragment) {
+                                        TabLayout tabLayout, RecyclerView recyclerView, AppsContainerView appsRecycleViewFragment) {
         this.context = context;
         this.blurOverlay = blurOverlay;
         this.clearIcon = clearIcon;
@@ -215,7 +216,7 @@ public class LongPressRecyclerViewHandler {
 
     public static boolean handleItemLongPress(AppsRecyclerAdapter.AppViewHolder appViewHolder, Context context, List<AppInfo> apps, int position,
                                               boolean isDragging, ItemTouchHelper itemTouchHelper,
-                                              AppsRecycleViewFragment appsRecycleViewFragment, View itemView,
+                                              AppsContainerView appsRecycleViewFragment, View itemView,
                                               View.OnTouchListener currentTouchListener) {
         if (position != RecyclerView.NO_POSITION && !isDragging) {
             AppInfo app = apps.get(position);
@@ -248,7 +249,7 @@ public class LongPressRecyclerViewHandler {
     }
 
     private static void setupMoveDetection(AppsRecyclerAdapter.AppViewHolder appViewHolder, Context context, View itemView, ItemTouchHelper itemTouchHelper,
-                                           AppsRecycleViewFragment appsRecycleViewFragment, View.OnTouchListener currentTouchListener) {
+                                           AppsContainerView appsRecycleViewFragment, View.OnTouchListener currentTouchListener) {
         appsRecycleViewFragment.getRecyclerView().setMoveDragListener(new PageRecyclerView.MoveDragListener() {
             @Override
             public void onMoveDragStart() {

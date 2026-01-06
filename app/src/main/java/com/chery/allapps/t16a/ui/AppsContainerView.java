@@ -3,6 +3,7 @@ package com.chery.allapps.t16a.ui;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -17,27 +18,44 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupWindow;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.chery.allapps.R;
-import com.chery.allapps.t16a.MainPagerAdapter;
+import com.chery.allapps.t16a.appcenter.AppCenterService;
+import com.chery.allapps.t16a.bean.AppInfo;
+import com.chery.allapps.t16a.bean.AppInstallStatus;
 import com.chery.allapps.t16a.hw.CustomHardwareAdapter;
+import com.chery.allapps.t16a.services.AppDataListener;
 import com.chery.allapps.t16a.services.AppDataService;
+import com.chery.allapps.t16a.ui.drag.AppRecycleViewUninstallManager;
+import com.chery.allapps.t16a.ui.drag.CrossPageRecycleViewDragManager;
+import com.chery.allapps.t16a.ui.drag.DragController;
+import com.chery.allapps.t16a.ui.drag.LongPressRecyclerViewHandler;
+import com.chery.allapps.t16a.ui.drag.TouchHelperRecycleViewFactory;
+import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
+import com.chery.allapps.t16a.ui.view.CallBack;
+import com.chery.allapps.t16a.ui.view.PageIndicatorView;
+import com.chery.allapps.t16a.ui.view.PageRecyclerView;
 import com.chery.allapps.t16a.utils.DisplayUtils;
 import com.chery.allapps.t16a.utils.LogUtils;
 import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 
-public class AppsContainerView extends RelativeLayout {
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class AppsContainerView extends RelativeLayout implements AppDataListener {
     private static final String TAG = "AppsContainerView";
 
-    private ViewPager2 viewPager;
     private TabLayout tabLayout;
-    private MainPagerAdapter pagerAdapter;
     private AppDataService appDataService;
     private LinearLayout llPopHWBg;
     private ListView lvPopHW;
@@ -64,6 +82,25 @@ public class AppsContainerView extends RelativeLayout {
     private float screenHeight;
     private OnDismissListener onDismissListener;
     private HandleTouchListener handleTouchListener;
+
+    // APPS页面相关
+    private RelativeLayout rlAppsPage;
+    private ScrollView svHardwarePage;
+    private PageRecyclerView allAppsRecyclerView;
+    private PageIndicatorView indicator;
+    private AppsRecyclerAdapter allAppsRecycleViewAdapter;
+    private DragController dragController;
+    private CrossPageRecycleViewDragManager crossPageDragManager;
+    private LongPressRecyclerViewHandler longPressHandler;
+    private ItemTouchHelper itemTouchHelper;
+    private AppInfo longPressedApp;
+    private View longPressedView;
+    private int pageIndex = 0;
+    private TextView hardwareTitle;
+    private TextView hardwareContent;
+
+    public List<AppInfo> allApps = new ArrayList<>();
+    private Map<String, AppInfo> installingApps = new HashMap<>();
 
     public interface OnDismissListener {
         void onDismiss();
@@ -95,13 +132,20 @@ public class AppsContainerView extends RelativeLayout {
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
-        viewPager = findViewById(R.id.viewPager);
         tabLayout = findViewById(R.id.tabLayout);
         rl_all_apps_root = findViewById(R.id.rl_all_apps_root);
         blurOverlay = findViewById(R.id.blur_overlay);
         clearIcon = findViewById(R.id.clear_icon);
         uninstallButton = findViewById(R.id.uninstall_button);
         ll_uninstall = findViewById(R.id.ll_uninstall);
+
+        // APPS页面
+        rlAppsPage = findViewById(R.id.rl_apps_page);
+        svHardwarePage = findViewById(R.id.sv_hardware_page);
+        allAppsRecyclerView = findViewById(R.id.cusom_swipe_view);
+        indicator = findViewById(R.id.indicator);
+        hardwareTitle = findViewById(R.id.hardwareTitle);
+        hardwareContent = findViewById(R.id.hardwareContent);
 
         // 设置拖拽指示器的触摸事件（绑定到触摸区域，而不是可见的指示条）
         View drawerTouchArea = findViewById(R.id.drawer_handle_touch_area);
@@ -130,7 +174,7 @@ public class AppsContainerView extends RelativeLayout {
 
         @Override
         public boolean onTouch(View v, MotionEvent event) {
-            // 拦截父视图的事件处理，防止ViewPager2等干扰
+            // 拦截父视图的事件处理，防止其他视图干扰
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
                 v.getParent().requestDisallowInterceptTouchEvent(true);
             }
@@ -192,30 +236,56 @@ public class AppsContainerView extends RelativeLayout {
     public void initialize(AppDataService appDataService) {
         this.appDataService = appDataService;
         appDataService.initialize();
-        setupViewPager();
+        setupTabs();
+        setupAppsPage();
+        setupHardwarePage();
+        appDataService.addListener(this);
     }
 
-    private void setupViewPager() {
+    private void setupTabs() {
         try {
-            LogUtils.d(TAG, "setupViewPager");
-            pagerAdapter = new MainPagerAdapter(fragmentActivity, appDataService, viewPager);
-            viewPager.setAdapter(pagerAdapter);
-            viewPager.setUserInputEnabled(false);
+            LogUtils.d(TAG, "setupTabs");
+            tabLayout.removeAllTabs();
 
-            new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-                LogUtils.d(TAG, "TabLayoutMediator position=" + position);
-                if (position == 0) {
-                    setupAppsTab(tab);
-                } else if (position == 1) {
-                    setupHardwareTab(tab);
-                    LogUtils.d(TAG, "onConfigureTab: position = " + position);
+            // APPS Tab
+            TabLayout.Tab appsTab = tabLayout.newTab();
+            setupAppsTab(appsTab);
+            tabLayout.addTab(appsTab);
+
+            // Hardware Tab
+            TabLayout.Tab hardwareTab = tabLayout.newTab();
+            setupHardwareTab(hardwareTab);
+            tabLayout.addTab(hardwareTab);
+
+            tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(TabLayout.Tab tab) {
+                    int position = tab.getPosition();
+                    LogUtils.d(TAG, "onTabSelected: position=" + position + ", isSelected=" + tab.isSelected());
+                    if (position == 0) {
+                        showAppsPage();
+                    } else if (position == 1) {
+                        showHardwarePage();
+                    }
                 }
-            }).attach();
-            LogUtils.d(TAG, "setupViewPager after");
+
+                @Override
+                public void onTabUnselected(TabLayout.Tab tab) {
+                    LogUtils.d(TAG, "onTabUnselected: position=" + tab.getPosition());
+                }
+
+                @Override
+                public void onTabReselected(TabLayout.Tab tab) {
+                    LogUtils.d(TAG, "onTabReselected: position=" + tab.getPosition());
+                    if (tab.getPosition() == 1) {
+                        showDropdownPopup(tab.getCustomView());
+                    }
+                }
+            });
 
             tabLayout.setTabIndicatorFullWidth(false);
         } catch (Exception e) {
-            LogUtils.d(TAG, "设置ViewPager失败");
+            LogUtils.d(TAG, "设置Tabs失败: " + e.getMessage());
         }
     }
 
@@ -253,7 +323,6 @@ public class AppsContainerView extends RelativeLayout {
 
         int minWidth = DisplayUtils.dp2px(getContext(), 120);
         tabText.setMinWidth(minWidth);
-        tab.setCustomView(customView);
 
         tabText.setEllipsize(null);
         int horizontalPadding = DisplayUtils.dp2px(getContext(), 16);
@@ -265,20 +334,7 @@ public class AppsContainerView extends RelativeLayout {
                 TabLayout.LayoutParams.WRAP_CONTENT
         ));
 
-        customView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TabLayout.Tab currentTab = tabLayout.getTabAt(1);
-                if (currentTab != null) {
-                    if (viewPager.getCurrentItem() == 1) {
-                        showDropdownPopup(v);
-                    } else {
-                        viewPager.setCurrentItem(1, true);
-                    }
-                }
-            }
-        });
-
+        // 移除customView的点击事件，让TabLayout的OnTabSelectedListener和OnTabReselectedListener处理
         tab.setCustomView(customView);
     }
 
@@ -332,14 +388,138 @@ public class AppsContainerView extends RelativeLayout {
     }
 
     private void updateHardwareFragment() {
-        pagerAdapter.setCurrentHardwareType(currentHardwareType);
-        pagerAdapter.notifyItemChanged(1);
+        updateHardwareContent();
+    }
+
+    private void showAppsPage() {
+        LogUtils.d(TAG, "showAppsPage");
+        if (rlAppsPage != null) {
+            rlAppsPage.setVisibility(View.VISIBLE);
+        }
+        if (svHardwarePage != null) {
+            svHardwarePage.setVisibility(View.GONE);
+        }
+    }
+
+    private void showHardwarePage() {
+        LogUtils.d(TAG, "showHardwarePage");
+        if (rlAppsPage != null) {
+            rlAppsPage.setVisibility(View.GONE);
+        }
+        if (svHardwarePage != null) {
+            svHardwarePage.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void setupAppsPage() {
+        try {
+            LogUtils.d(TAG, "setupAppsPage");
+            allAppsRecyclerView.setPageSize(3, 6);
+
+            dragController = new DragController();
+            dragController.setAppDataService(appDataService);
+
+            longPressHandler = new LongPressRecyclerViewHandler(getContext(), blurOverlay, clearIcon,
+                    uninstallButton, ll_uninstall, tabLayout, allAppsRecyclerView, this);
+
+            setupRecyclerView();
+            setupLongPressHandling();
+        } catch (Exception e) {
+            LogUtils.d(TAG, "设置APPS页面失败: " + e.getMessage());
+        }
+    }
+
+    private void setupHardwarePage() {
+        updateHardwareContent();
+    }
+
+    private void setupRecyclerView() {
+        LogUtils.d(TAG, "setupRecyclerView");
+        allAppsRecycleViewAdapter = new AppsRecyclerAdapter(allApps, new CallBack() {
+            @Override
+            public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+                View view = LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.t16a_apps_item_app, parent, false);
+                return new AppsRecyclerAdapter.AppViewHolder(view, AppsContainerView.this);
+            }
+
+            @Override
+            public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            }
+        }, 3, 6, allAppsRecyclerView, dragController, this);
+        allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
+
+        allAppsRecyclerView.post(() -> {
+            setupItemTouchHelper();
+        });
+        allAppsRecyclerView.setPageSize(3, 6);
+
+        if (allAppsRecyclerView != null) {
+            this.crossPageDragManager = new CrossPageRecycleViewDragManager(allAppsRecyclerView, allAppsRecycleViewAdapter);
+        }
+    }
+
+    private void setupLongPressHandling() {
+        LogUtils.d(TAG, "setupLongPressHandling");
+        uninstallButton.setTag(longPressedApp);
+        uninstallButton.setOnClickListener(v -> {
+            if (longPressedApp == null) {
+                longPressedApp = (AppInfo) uninstallButton.getTag();
+            }
+            if (longPressedApp != null) {
+                AppRecycleViewUninstallManager.uninstallApp(getContext(), longPressedApp);
+            }
+            hideLongPressOverlay();
+        });
+
+        blurOverlay.setOnClickListener(v -> hideLongPressOverlay());
+    }
+
+    private void setupItemTouchHelper() {
+        itemTouchHelper = TouchHelperRecycleViewFactory.createItemTouchHelper(
+                getContext(), allAppsRecycleViewAdapter, pageIndex, crossPageDragManager,
+                dragController, AppsContainerView.this);
+        itemTouchHelper.attachToRecyclerView(allAppsRecyclerView);
+        if (allAppsRecycleViewAdapter != null) {
+            allAppsRecycleViewAdapter.setItemTouchHelper(itemTouchHelper);
+        }
+    }
+
+    private void updateHardwareContent() {
+        if (hardwareTitle == null || hardwareContent == null) return;
+
+        String[] titles = {
+                "HUAWEI HiCar 连接",
+                "CarPlay 连接",
+                "Android Auto 连接",
+                "Baidu CarLife 连接",
+                "Mi Car 连接"
+        };
+
+        String[] contents = {
+                "华为HiCar智慧出行解决方案\n• 手机与车机无缝连接\n• 智能语音助手\n• 丰富的应用生态",
+                "Apple CarPlay车载系统\n• iPhone完美兼容\n• Siri语音控制\n• 苹果地图导航",
+                "Google Android Auto系统\n• 安卓手机专属\n• Google助手集成\n• 多任务处理",
+                "百度CarLife智能互联\n• 跨平台兼容\n• 百度地图导航\n• 小度语音助手",
+                "小米Car智能车联\n• 小米生态整合\n• 小爱同学语音\n• 智能家居联动"
+        };
+
+        if (currentHardwareType >= 0 && currentHardwareType < titles.length) {
+            hardwareTitle.setText(titles[currentHardwareType]);
+            hardwareContent.setText(contents[currentHardwareType]);
+        }
     }
 
     public void onConfigurationChanged(Configuration newConfig) {
-        if (pagerAdapter != null) {
-            pagerAdapter.notifyDataSetChanged();
-            pagerAdapter.onConfigurationChanged(newConfig);
+        if (allAppsRecycleViewAdapter != null) {
+            allAppsRecycleViewAdapter.notifyDataSetChanged();
+            allAppsRecycleViewAdapter.onConfigurationChanged(newConfig);
+        }
+        if (hardwareTitle != null) {
+            hardwareTitle.setTextColor(getResources().getColor(R.color.app_item_txt_color));
+        }
+        if (hardwareContent != null) {
+            hardwareContent.setTextColor(getResources().getColor(R.color.t16a_app_txt_default_color));
         }
         if (llPopHWBg != null) {
             llPopHWBg.setBackground(getContext().getResources().getDrawable(R.drawable.hw_selector_shape));
@@ -349,12 +529,237 @@ public class AppsContainerView extends RelativeLayout {
         }
     }
 
-    public AppDataService getAppDataService() {
-        return appDataService;
+    // AppDataListener 实现
+    @Override
+    public void onAppsLoaded(List<AppInfo> apps) {
+        try {
+            allApps.clear();
+            allApps.addAll(apps);
+            LogUtils.d(TAG, "onAppsLoaded 加载到应用数量: " + allApps.size());
+            if (allAppsRecycleViewAdapter == null) {
+                allAppsRecycleViewAdapter = new AppsRecyclerAdapter(allApps, new CallBack() {
+                    @Override
+                    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+                        View view = LayoutInflater.from(parent.getContext())
+                                .inflate(R.layout.t16a_apps_item_app, parent, false);
+                        return new AppsRecyclerAdapter.AppViewHolder(view, AppsContainerView.this);
+                    }
+
+                    @Override
+                    public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+                    }
+                }, 3, 6, allAppsRecyclerView, dragController, this);
+                allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
+                allAppsRecyclerView.setPageSize(3, 6);
+            } else {
+                allAppsRecycleViewAdapter.updateApps(allApps);
+            }
+        } catch (Exception e) {
+            LogUtils.d(TAG, "加载应用失败");
+        }
     }
 
-    public MainPagerAdapter getPagerAdapter() {
-        return pagerAdapter;
+    @Override
+    public void onAppUninstalled(String packageName) {
+        LogUtils.d(TAG, "onAppUninstalled: packageName=" + packageName);
+        removeAppFromList(packageName);
+    }
+
+    @Override
+    public void onAppProgressChanged(String packageName, int progress) {
+        LogUtils.d(TAG, "onAppProgressChanged: packageName=" + packageName + " progress=" + progress);
+    }
+
+    @Override
+    public void onUninstallComplete(String packageName) {
+        LogUtils.d(TAG, "onUninstallComplete: packageName=" + packageName);
+        removeAppFromList(packageName);
+    }
+
+    @Override
+    public void onAppPositionChanged() {
+        LogUtils.d(TAG, "onAppPositionChanged");
+    }
+
+    @Override
+    public void onDownloadComplete(String packageName) {
+        LogUtils.d(TAG, "onDownloadComplete: packageName=" + packageName);
+    }
+
+    @Override
+    public void onInstallStart(String packageName, boolean isUpdate) {
+        LogUtils.d(TAG, "onInstallStart: packageName=" + packageName + ", isUpdate=" + isUpdate);
+    }
+
+    @Override
+    public void onInstallProgress(String packageName, int progress) {
+        LogUtils.d(TAG, "onInstallProgress: packageName=" + packageName + ", progress=" + progress);
+        updateInstallingAppProgress(packageName, progress, AppInstallStatus.INSTALLING);
+    }
+
+    @Override
+    public void onInstallComplete(String packageName) {
+        LogUtils.d(TAG, "onInstallComplete: packageName=" + packageName);
+        AppInfo completedApp = installingApps.get(packageName);
+        if (completedApp != null) {
+            removeInstallingApp(packageName);
+        }
+    }
+
+    @Override
+    public void onInstallFailed(String packageName) {
+        LogUtils.d(TAG, "onInstallFailed: packageName=" + packageName);
+        AppInfo failedApp = installingApps.get(packageName);
+        if (failedApp != null) {
+            removeInstallingApp(packageName);
+        }
+    }
+
+    @Override
+    public void onAppStateChanged(AppInfo appInfo) {
+        LogUtils.d(TAG, "应用状态变化: " + appInfo.packageName);
+        updateAppItemView(appInfo);
+    }
+
+    @Override
+    public void onDownloadStart(String packageName, String appName, boolean isUpdate) {
+        LogUtils.d(TAG, "onDownloadStart: " + packageName + ", isUpdate=" + isUpdate);
+    }
+
+    @Override
+    public void onDownloadProgress(String packageName, String softwareName, String softwareIcon, int progress, int status, long totalSize, long downloadedSize) {
+        AppInfo appInfo = findAppInList(packageName);
+        if (appInfo != null) {
+            appInfo.isUpdate = true;
+            appInfo.setDownloadProgress(progress);
+            appInfo.installStatus = status;
+            appInfo.softwareIcon = softwareName;
+            appInfo.title = softwareName;
+        } else {
+            AppInfo app = new AppInfo(packageName, softwareName, false);
+            app.setDownloadProgress(progress);
+            app.installStatus = status;
+            app.softwareIcon = softwareName;
+            app.title = softwareName;
+            allApps.add(app);
+        }
+        if (allAppsRecycleViewAdapter != null) {
+            allAppsRecycleViewAdapter.updateApps(allApps);
+        }
+    }
+
+    @Override
+    public void onDownloadFailed(String packageName) {
+        LogUtils.d(TAG, "onDownloadFailed: packageName=" + packageName);
+        AppInfo failedApp = installingApps.get(packageName);
+        if (failedApp != null) {
+            removeInstallingAppCompletely(packageName);
+        }
+    }
+
+    // AppDataListener 辅助方法
+    private void updateInstallingAppProgress(String packageName, int progress, int status) {
+        AppInfo appInfo = installingApps.get(packageName);
+        if (appInfo != null) {
+            appInfo.installStatus = status;
+            if (status == AppInstallStatus.DOWNLOADING) {
+                appInfo.downloadProgress = progress;
+            } else {
+                appInfo.installProgress = progress;
+            }
+            updateAppItemView(appInfo);
+        }
+    }
+
+    private void removeInstallingApp(String packageName) {
+        installingApps.remove(packageName);
+        removeAppFromList(packageName);
+    }
+
+    private void updateAppItemView(AppInfo appInfo) {
+        post(() -> {
+            if (allAppsRecycleViewAdapter != null) {
+                allAppsRecycleViewAdapter.updateAppState(appInfo);
+            }
+        });
+    }
+
+    private void removeAppFromList(String packageName) {
+        post(() -> {
+            if (allAppsRecycleViewAdapter != null) {
+                allAppsRecycleViewAdapter.removeApp(packageName);
+            }
+        });
+    }
+
+    private void removeInstallingAppCompletely(String packageName) {
+        installingApps.remove(packageName);
+        removeAppFromList(packageName);
+    }
+
+    private AppInfo findAppInList(String packageName) {
+        if (allApps != null) {
+            for (AppInfo app : allApps) {
+                if (app.packageName.equals(packageName)) {
+                    return app;
+                }
+            }
+        }
+        return null;
+    }
+
+    // 公开方法供其他类调用
+    public void showLongPressOverlay(AppInfo appInfo, View itemView) {
+        longPressedApp = appInfo;
+        longPressedView = itemView;
+        longPressHandler.showLongPressOverlay(appInfo, itemView, rl_all_apps_root);
+    }
+
+    public void hideLongPressOverlay() {
+        longPressHandler.hideLongPressOverlay(longPressedView);
+        longPressedView = null;
+    }
+
+    public void onAppItemClick(AppInfo appInfo) {
+        LogUtils.d(TAG, "应用点击: " + appInfo.packageName + ", 状态: " + appInfo.installStatus);
+
+        if (appInfo.installStatus == AppInstallStatus.DOWNLOADING ||
+                appInfo.installStatus == AppInstallStatus.INSTALLING) {
+            LogUtils.d(TAG, appInfo.title + " 正在安装中");
+        } else {
+            try {
+                Intent intent = appInfo.getIntent();
+                getContext().startActivity(intent);
+            } catch (Exception e) {
+                LogUtils.d(TAG, "启动应用失败: " + appInfo.packageName);
+            }
+        }
+    }
+
+    public int findAppPosition(AppInfo appInfo) {
+        if (allAppsRecycleViewAdapter != null && allAppsRecycleViewAdapter.getApps() != null) {
+            List<AppInfo> apps = allAppsRecycleViewAdapter.getApps();
+            for (int i = 0; i < apps.size(); i++) {
+                if (apps.get(i).packageName.equals(appInfo.packageName)) {
+                    return i;
+                }
+            }
+        }
+        return RecyclerView.NO_POSITION;
+    }
+
+    public void onMoveDragEnd() {
+        saveCurrentOrderToDatabase();
+    }
+
+    private void saveCurrentOrderToDatabase() {
+        if (appDataService != null) {
+            appDataService.saveAppPositions(allApps);
+        }
+    }
+
+    public AppDataService getAppDataService() {
+        return appDataService;
     }
 
     public RelativeLayout getRlAllAppsRoot() {
@@ -381,8 +786,8 @@ public class AppsContainerView extends RelativeLayout {
         return tabLayout;
     }
 
-    public ViewPager2 getViewPager() {
-        return viewPager;
+    public PageRecyclerView getRecyclerView() {
+        return allAppsRecyclerView;
     }
 
     /**

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.chery.allapps.t16a.bean.AppInfo;
+import com.chery.allapps.t16a.ui.AppsContainerView;
 import com.chery.allapps.t16a.ui.AppsRecycleViewFragment;
 import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
 import com.chery.allapps.t16a.utils.LogUtils;
@@ -23,7 +24,7 @@ public class TouchHelperRecycleViewCallbackHandler {
                                              int actionState, int pageIndex,
                                              CrossPageRecycleViewDragManager crossPageDragManager,
                                              AppsRecyclerAdapter appsRecyclerAdapter, DragController dragController,
-                                             AppsRecycleViewFragment appsRecycleViewFragment) {
+                                             AppsContainerView appsRecycleViewFragment) {
         LogUtils.d(TAG, "=== onSelectedChanged START ===");
         LogUtils.d(TAG, "ActionState: " + actionState + ", Page: " + pageIndex);
         LogUtils.d(TAG, "CrossPageDragManager: " + (crossPageDragManager != null ? "initialized" : "NULL"));
@@ -56,7 +57,7 @@ public class TouchHelperRecycleViewCallbackHandler {
             }
 
             if (appsRecyclerAdapter != null) {
-                appsRecycleViewFragment.syncPageData(pageIndex, (List<AppInfo>) appsRecyclerAdapter.dataList);
+//                appsRecycleViewFragment.syncPageData(pageIndex, (List<AppInfo>) appsRecyclerAdapter.dataList);
 
                 if (dragController != null) {
                     dragController.saveAppOrder(appsRecycleViewFragment.allApps);
@@ -79,7 +80,7 @@ public class TouchHelperRecycleViewCallbackHandler {
             }
         }
 
-        appsRecycleViewFragment.validateDataConsistency();
+//        appsRecycleViewFragment.validateDataConsistency();
         LogUtils.d(TAG, "===handleSelectedChanged onSelectedChanged END ===");
     }
 

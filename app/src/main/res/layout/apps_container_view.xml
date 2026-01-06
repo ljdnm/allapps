@@ -48,11 +48,72 @@
         app:tabTextColor="@color/t16a_tab_text_all_apps_color"
         android:layout_below="@+id/drawer_handle_touch_area"/>
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
+    <!-- APPS页面容器 -->
+    <RelativeLayout
+        android:id="@+id/rl_apps_page"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/tabLayout" />
+        android:layout_below="@+id/tabLayout"
+        android:visibility="visible">
+
+        <com.chery.allapps.t16a.ui.view.PageRecyclerView
+            android:id="@+id/cusom_swipe_view"
+            android:layout_width="match_parent"
+            android:layout_height="900px"
+            android:layout_marginLeft="0px"
+            android:layout_marginTop="64px"
+            android:background="@color/transparent"
+            android:scrollbarThumbVertical="@android:color/transparent"
+            android:scrollbarTrackVertical="@android:color/transparent" />
+
+        <com.chery.allapps.t16a.ui.view.PageIndicatorView
+            android:id="@+id/indicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="20px"
+            android:gravity="center"
+            android:padding="8dp" />
+    </RelativeLayout>
+
+    <!-- Hardware页面容器 -->
+    <ScrollView
+        android:id="@+id/sv_hardware_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/tabLayout"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="100dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/hardwareTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="56dp"
+                android:gravity="center"
+                android:text="硬件连接"
+                android:textColor="@color/app_item_txt_color"
+                android:textSize="42sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/hardwareContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:lineSpacingExtra="4dp"
+                android:text="选择硬件类型以显示详细信息"
+                android:textColor="@color/t16a_app_txt_default_color"
+                android:textSize="40sp" />
+        </LinearLayout>
+    </ScrollView>
 
     <ImageView
         android:id="@+id/blur_overlay"

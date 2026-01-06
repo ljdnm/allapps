@@ -137,9 +137,9 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
                 LogUtils.e(TAG, "AppsContainerView is null!");
             }
             LogUtils.d(TAG,"AppsRecycleViewFragment initViews after ");
-            this.longPressHandler = new LongPressRecyclerViewHandler(context, blurOverlay, clearIcon,
-                    uninstallButton, ll_uninstall, tabLayout,
-                    allAppsRecyclerView, this);
+//            this.longPressHandler = new LongPressRecyclerViewHandler(context, blurOverlay, clearIcon,
+//                    uninstallButton, ll_uninstall, tabLayout,
+//                    allAppsRecyclerView, this);
             LogUtils.d(TAG, " : " );
             setupRecyclerView();
             setupLongPressHandling();
@@ -159,18 +159,18 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
             allApps.addAll(apps);
             LogUtils.d(TAG, "onAppsLoaded1111 加载到应用数量: " + allApps.size());
             if(allAppsRecycleViewAdapter==null){
-                allAppsRecycleViewAdapter=new AppsRecyclerAdapter(allApps, new CallBack() {
-                    @Override
-                    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-                        View view = LayoutInflater.from(parent.getContext())
-                                .inflate(R.layout.t16a_apps_item_app, parent, false);
-                        return new AppsRecyclerAdapter.AppViewHolder(view,AppsRecycleViewFragment.this);
-                    }
-
-                    @Override
-                    public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-                    }
-                },3,6,allAppsRecyclerView,dragController,this);
+//                allAppsRecycleViewAdapter=new AppsRecyclerAdapter(allApps, new CallBack() {
+//                    @Override
+//                    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+//                        View view = LayoutInflater.from(parent.getContext())
+//                                .inflate(R.layout.t16a_apps_item_app, parent, false);
+//                        return null;//new AppsRecyclerAdapter.AppViewHolder(view,AppsRecycleViewFragment.this);
+//                    }
+//
+//                    @Override
+//                    public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+//                    }
+//                },3,6,allAppsRecyclerView,dragController,this);
                 allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
                 allAppsRecyclerView.setPageSize(3, 6);
             }else{
@@ -203,18 +203,18 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
     }
     private void setupRecyclerView() {
         LogUtils.d(TAG,"AppsRecycleViewFragment setupRecyclerView ");
-        allAppsRecycleViewAdapter=new AppsRecyclerAdapter(allApps, new CallBack() {
-            @Override
-            public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-                View view = LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.t16a_apps_item_app, parent, false);
-                return new AppsRecyclerAdapter.AppViewHolder(view,AppsRecycleViewFragment.this);
-            }
-
-            @Override
-            public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-            }
-        },3,6,allAppsRecyclerView,dragController,this);
+//        allAppsRecycleViewAdapter=new AppsRecyclerAdapter(allApps, new CallBack() {
+//            @Override
+//            public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+//                View view = LayoutInflater.from(parent.getContext())
+//                        .inflate(R.layout.t16a_apps_item_app, parent, false);
+//                return null;//new AppsRecyclerAdapter.AppViewHolder(view,AppsRecycleViewFragment.this);
+//            }
+//
+//            @Override
+//            public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+//            }
+//        },3,6,allAppsRecyclerView,dragController,this);
         allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
         LogUtils.d("ljd AppsFragment ", "setupRecyclerView" );
 
@@ -739,10 +739,10 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
     }
 
     private void setupItemTouchHelper() {
-        itemTouchHelper = TouchHelperRecycleViewFactory.createItemTouchHelper(
-                context, allAppsRecycleViewAdapter, pageIndex, crossPageDragManager,
-                dragController,  AppsRecycleViewFragment.this
-        );
+//        itemTouchHelper = TouchHelperRecycleViewFactory.createItemTouchHelper(
+//                context, allAppsRecycleViewAdapter, pageIndex, crossPageDragManager,
+//                dragController,  AppsRecycleViewFragment.this
+//        );
         itemTouchHelper.attachToRecyclerView(allAppsRecyclerView);
         // 4. 将创建好的 itemTouchHelper 设置给 pageAdapter
         allAppsRecycleViewAdapter.setItemTouchHelper(itemTouchHelper);

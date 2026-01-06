@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.chery.allapps.t16a.ui.AppsContainerView;
 import com.chery.allapps.t16a.ui.AppsRecycleViewFragment;
 import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
 import com.chery.allapps.t16a.utils.LogUtils;
@@ -18,7 +19,7 @@ public class TouchHelperRecycleViewFactory {
     public static ItemTouchHelper createItemTouchHelper(Context context, AppsRecyclerAdapter appsRecyclerAdapter,
                                                         int pageIndex, CrossPageRecycleViewDragManager crossPageDragManager,
                                                         DragController dragController,
-                                                        AppsRecycleViewFragment appsRecycleViewFragment) {
+                                                        AppsContainerView appsRecycleViewFragment) {
         ItemTouchHelper.Callback callback = new ItemTouchHelper.Callback() {
             @Override
             public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
