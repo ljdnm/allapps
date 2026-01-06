@@ -20,7 +20,7 @@
             android:launchMode="singleTask"
             android:taskAffinity=".AllAppsTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|layoutDirection|uiMode|density|keyboard|keyboardHidden|navigation|touchscreen|screenLayout|fontScale|locale"
-            android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+            android:theme="@style/Theme.Launcher">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

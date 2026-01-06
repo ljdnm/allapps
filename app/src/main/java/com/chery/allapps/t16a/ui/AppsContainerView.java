@@ -1,11 +1,16 @@
 package com.chery.allapps.t16a.ui;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.AdapterView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -54,6 +59,16 @@ public class AppsContainerView extends RelativeLayout {
     };
     private int currentHardwareType = 0;
 
+    // 拖拽相关
+    private boolean isAnimating = false;
+    private float screenHeight;
+    private OnDismissListener onDismissListener;
+    private HandleTouchListener handleTouchListener;
+
+    public interface OnDismissListener {
+        void onDismiss();
+    }
+
     public AppsContainerView(Context context) {
         super(context);
         init(context);
@@ -74,6 +89,7 @@ public class AppsContainerView extends RelativeLayout {
         if (context instanceof FragmentActivity) {
             fragmentActivity = (FragmentActivity) context;
         }
+        screenHeight = context.getResources().getDisplayMetrics().heightPixels;
     }
 
     @Override
@@ -86,6 +102,91 @@ public class AppsContainerView extends RelativeLayout {
         clearIcon = findViewById(R.id.clear_icon);
         uninstallButton = findViewById(R.id.uninstall_button);
         ll_uninstall = findViewById(R.id.ll_uninstall);
+
+        // 设置拖拽指示器的触摸事件（绑定到触摸区域，而不是可见的指示条）
+        View drawerTouchArea = findViewById(R.id.drawer_handle_touch_area);
+        if (drawerTouchArea != null) {
+            handleTouchListener = new HandleTouchListener();
+            drawerTouchArea.setOnTouchListener(handleTouchListener);
+        }
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent ev) {
+        // 如果正在拖动中，拦截所有触摸事件，防止其他视图干扰
+        if (handleTouchListener != null && handleTouchListener.isHandleDragging) {
+            LogUtils.d(TAG, "onInterceptTouchEvent: blocking, isDragging=" + handleTouchListener.isHandleDragging);
+            return true;
+        }
+        return super.onInterceptTouchEvent(ev);
+    }
+
+    /**
+     * 拖拽指示器的触摸监听器
+     */
+    private class HandleTouchListener implements OnTouchListener {
+        private float startRawY;
+        public boolean isHandleDragging = false;
+
+        @Override
+        public boolean onTouch(View v, MotionEvent event) {
+            // 拦截父视图的事件处理，防止ViewPager2等干扰
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    startRawY = event.getRawY();
+                    isHandleDragging = true;
+                    LogUtils.d(TAG, "Handle ACTION_DOWN: rawY=" + startRawY);
+                    return true;
+
+                case MotionEvent.ACTION_MOVE:
+                    if (!isHandleDragging) {
+                        isHandleDragging = true;
+                        startRawY = event.getRawY();
+                    }
+                    if (isAnimating) {
+                        return true;
+                    }
+
+                    float currentRawY = event.getRawY();
+                    float deltaY = currentRawY - startRawY;
+                    // 向下拖动（deltaY > 0）时移动整个容器
+                    if (deltaY > 0) {
+                        setTranslationY(deltaY);
+                    } else {
+                        // 向上拖动时，如果不在顶部则可以回弹
+                        float currentTranslation = getTranslationY();
+                        if (currentTranslation > 0) {
+                            float newTranslation = currentTranslation + deltaY;
+                            if (newTranslation < 0) newTranslation = 0;
+                            setTranslationY(newTranslation);
+                        }
+                    }
+                    return true;
+
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    isHandleDragging = false;
+                    // 恢复父视图的事件拦截
+                    if (v.getParent() != null) {
+                        v.getParent().requestDisallowInterceptTouchEvent(false);
+                    }
+                    float currentTranslation = getTranslationY();
+                    LogUtils.d(TAG, "Handle ACTION_UP: translation=" + currentTranslation + ", threshold=" + (screenHeight / 2));
+
+                    // 拖动超过屏幕一半则滑出，否则回弹
+                    if (currentTranslation > screenHeight / 2) {
+                        slideOut();
+                    } else {
+                        springBack();
+                    }
+                    return true;
+            }
+            return false;
+        }
     }
 
     public void initialize(AppDataService appDataService) {
@@ -282,5 +383,73 @@ public class AppsContainerView extends RelativeLayout {
 
     public ViewPager2 getViewPager() {
         return viewPager;
+    }
+
+    /**
+     * 回弹到顶部
+     */
+    private void springBack() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        animate()
+                .translationY(0)
+                .setDuration(300)
+                .setInterpolator(new DecelerateInterpolator())
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        isAnimating = false;
+                    }
+                })
+                .start();
+    }
+
+    /**
+     * 向下滑出界面
+     */
+    private void slideOut() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        animate()
+                .translationY(screenHeight)
+                .setDuration(300)
+                .setInterpolator(new AccelerateInterpolator())
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        isAnimating = false;
+                        if (onDismissListener != null) {
+                            onDismissListener.onDismiss();
+                        }
+                    }
+                })
+                .start();
+    }
+
+    /**
+     * 从底部弹出显示
+     */
+    public void slideIn() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        setTranslationY(screenHeight);
+        animate()
+                .translationY(0)
+                .setDuration(350)
+                .setInterpolator(new DecelerateInterpolator())
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        isAnimating = false;
+                    }
+                })
+                .start();
+    }
+
+    public void setOnDismissListener(OnDismissListener listener) {
+        this.onDismissListener = listener;
     }
 }
