@@ -28,6 +28,7 @@ import com.chery.allapps.t16a.bean.AppInstallStatus;
 import com.chery.allapps.t16a.db.AppDatabase;
 import com.chery.allapps.t16a.db.FavoriteItem;
 import com.chery.allapps.t16a.db.InstallState;
+import com.chery.allapps.t16a.utils.AppOrderManager;
 import com.chery.allapps.t16a.utils.LogUtils;
 //import com.lion.appversion.IAppUpdateCallBack;
 
@@ -61,8 +62,11 @@ public class AppDataService {
     private Handler mainHandler = new Handler(Looper.getMainLooper());
     private AppCenterService appCenterService;
     private AppVersionManagerWrapper appVersionManager;
+    private AppOrderManager appOrderManager;
     private boolean isConnected = false;
     private boolean isInitialized = false;
+    private int gridRows = 3;      // 网格行数
+    private int gridColumns = 6;   // 网格列数
     
     // 私有构造方法
     private AppDataService(Context context) {
@@ -91,6 +95,7 @@ public class AppDataService {
         appQueryService = new AppQueryService(context);
         installManager = new AppInstallBroadCastReceiver(context);
         appCenterService = AppCenterService.getInstance();
+        appOrderManager = AppOrderManager.getInstance(context);
         
         mainHandler.postDelayed(new Runnable() {
             @Override
@@ -534,18 +539,34 @@ public class AppDataService {
         executorService.execute(() -> {
             try {
                 List<AppInfo> systemApps = appQueryService.queryAllApps();
-                List<FavoriteItem> favorites = appDatabase.favoriteDao().getAllFavorites();
-                List<AppInfo> mergedApps=null;
-                if(favorites==null||favorites.isEmpty()){
-                    mergedApps = new ArrayList<>(systemApps);
-                    //保存到数据库
-                    saveAppPositions(mergedApps);
-                    LogUtils.e(TAG, "Loaded favorites== "+(favorites==null) + "  appsize="+mergedApps.size() + " apps");
-                }else {
-                    mergedApps = mergeAppsWithFavorites(systemApps, favorites);
-                    LogUtils.e(TAG, "Loaded favorites .size == "+(favorites.size()) + "  appsize="+mergedApps.size() + " apps");
-
+                List<AppInfo> mergedApps = null;
+                
+                // 优先使用 Settings.Global 保存的顺序
+                AppOrderManager.AppOrderData orderData = appOrderManager.loadAppOrder();
+                if (orderData != null && !orderData.packageNames.isEmpty()) {
+                    // 使用保存的顺序重新排列
+                    mergedApps = appOrderManager.reorderApps(systemApps);
+                    
+                    // 更新网格配置
+                    if (orderData.rows > 0 && orderData.columns > 0) {
+                        gridRows = orderData.rows;
+                        gridColumns = orderData.columns;
+                    }
+                    LogUtils.d(TAG, "Loaded apps from Settings.Global order: " + mergedApps.size() + " apps");
+                } else {
+                    // 备用方案：使用数据库收藏项
+                    List<FavoriteItem> favorites = appDatabase.favoriteDao().getAllFavorites();
+                    if(favorites==null||favorites.isEmpty()){
+                        mergedApps = new ArrayList<>(systemApps);
+                        //保存到数据库
+                        saveAppPositions(mergedApps);
+                        LogUtils.e(TAG, "Loaded favorites== "+(favorites==null) + "  appsize="+mergedApps.size() + " apps");
+                    }else {
+                        mergedApps = mergeAppsWithFavorites(systemApps, favorites);
+                        LogUtils.e(TAG, "Loaded favorites .size == "+(favorites.size()) + "  appsize="+mergedApps.size() + " apps");
+                    }
                 }
+                
                 allApps.clear();
                 allApps.addAll(mergedApps);
 
@@ -641,6 +662,10 @@ public class AppDataService {
         return mergedApps;
     }
     public void saveAppPositions(List<AppInfo> allApps) {
+        // 使用 Settings.Global 保存顺序（新方案）
+        appOrderManager.saveAppOrder(allApps, gridRows, gridColumns);
+        
+        // 同时保存到数据库作为备份
         executorService.execute(() -> {
             try {
                 // 先删除所有现有的收藏项
@@ -806,6 +831,9 @@ public class AppDataService {
             }
         }
 
+        // 从 Settings.Global 中移除该应用
+        appOrderManager.removeAppFromOrder(packageName);
+
         runOnUiThread(() -> {
             for (AppDataListener listener : listeners) {
                 listener.onAppUninstalled(packageName);
@@ -835,6 +863,9 @@ public class AppDataService {
 //        super.onDestroy();
         if (installManager != null) {
             installManager.cleanup();
+        }
+        if (appOrderManager != null) {
+            appOrderManager.release();
         }
         executorService.shutdown();
     }
