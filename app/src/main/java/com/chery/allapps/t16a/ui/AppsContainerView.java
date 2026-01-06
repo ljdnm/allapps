@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.util.AttributeSet;
+import android.view.GestureDetector;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -102,6 +103,12 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
     public List<AppInfo> allApps = new ArrayList<>();
     private Map<String, AppInfo> installingApps = new HashMap<>();
 
+    // 滑动切换相关
+    private GestureDetector gestureDetector;
+    private int currentPage = 0; // 0 = APPS, 1 = Hardware
+    private static final int SWIPE_MIN_DISTANCE = 100;
+    private static final int SWIPE_THRESHOLD_VELOCITY = 100;
+
     public interface OnDismissListener {
         void onDismiss();
     }
@@ -127,6 +134,37 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
             fragmentActivity = (FragmentActivity) context;
         }
         screenHeight = context.getResources().getDisplayMetrics().heightPixels;
+
+        // 初始化手势检测器
+        gestureDetector = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
+                // 只检测水平滑动
+                if (Math.abs(velocityX) > Math.abs(velocityY)) {
+                    if (velocityX > SWIPE_THRESHOLD_VELOCITY) {
+                        // 向右滑动：切换到上一个页面
+                        switchToPreviousPage();
+                    } else if (velocityX < -SWIPE_THRESHOLD_VELOCITY) {
+                        // 向左滑动：切换到下一个页面
+                        switchToNextPage();
+                    }
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
+                // 检测滑动距离，防止垂直滚动触发页面切换
+                float deltaX = e2.getX() - e1.getX();
+                float deltaY = e2.getY() - e1.getY();
+
+                // 只有水平滑动且距离足够才触发
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > SWIPE_MIN_DISTANCE) {
+                    // 滑动处理在onFling中完成
+                }
+                return super.onScroll(e1, e2, distanceX, distanceY);
+            }
+        });
     }
 
     @Override
@@ -163,6 +201,30 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
             return true;
         }
         return super.onInterceptTouchEvent(ev);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        // 先让手势检测器处理滑动
+        gestureDetector.onTouchEvent(ev);
+        return super.dispatchTouchEvent(ev);
+    }
+
+    // 滑动切换页面
+    private void switchToNextPage() {
+        if (currentPage < 1) {
+            currentPage++;
+            tabLayout.selectTab(tabLayout.getTabAt(currentPage));
+            LogUtils.d(TAG, "Swipe to next page: " + currentPage);
+        }
+    }
+
+    private void switchToPreviousPage() {
+        if (currentPage > 0) {
+            currentPage--;
+            tabLayout.selectTab(tabLayout.getTabAt(currentPage));
+            LogUtils.d(TAG, "Swipe to previous page: " + currentPage);
+        }
     }
 
     /**
@@ -261,6 +323,7 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
                 @Override
                 public void onTabSelected(TabLayout.Tab tab) {
                     int position = tab.getPosition();
+                    currentPage = position; // 同步当前页面
                     LogUtils.d(TAG, "onTabSelected: position=" + position + ", isSelected=" + tab.isSelected());
                     if (position == 0) {
                         showAppsPage();
