@@ -124,12 +124,18 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
             // 设置行数和列数（6列布局）
             allAppsRecyclerView.setPageSize(3, 6);
 
-            rl_all_apps_root = rootViewpager.getRootView().findViewById(R.id.rl_all_apps_root);
-            ll_uninstall = rootViewpager.getRootView().findViewById(R.id.ll_uninstall);
-            blurOverlay = rootViewpager.getRootView().findViewById(R.id.blur_overlay);
-            clearIcon = rootViewpager.getRootView().findViewById(R.id.clear_icon);
-            uninstallButton = rootViewpager.getRootView().findViewById(R.id.uninstall_button);
-            tabLayout = rootViewpager.getRootView().findViewById(R.id.tabLayout);
+            // 从AppsContainerView获取这些视图
+            AppsContainerView appsContainer = rootViewpager.getRootView().findViewById(R.id.apps_container);
+            if (appsContainer != null) {
+                rl_all_apps_root = appsContainer.getRlAllAppsRoot();
+                ll_uninstall = appsContainer.getLlUninstall();
+                blurOverlay = appsContainer.getBlurOverlay();
+                clearIcon = appsContainer.getClearIcon();
+                uninstallButton = appsContainer.getUninstallButton();
+                tabLayout = appsContainer.getTabLayout();
+            } else {
+                LogUtils.e(TAG, "AppsContainerView is null!");
+            }
             LogUtils.d(TAG,"AppsRecycleViewFragment initViews after ");
             this.longPressHandler = new LongPressRecyclerViewHandler(context, blurOverlay, clearIcon,
                     uninstallButton, ll_uninstall, tabLayout,

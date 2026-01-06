@@ -3,80 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:id="@+id/rl_all_apps_root"
     android:background="@color/t16a_all_apps_bg_color">
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tabLayout"
+    <com.chery.allapps.t16a.ui.AppsContainerView
+        android:id="@+id/apps_container"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/t16a_dimen_all_apps_tab_height"
-        android:layout_marginTop="@dimen/t16a_dimen_all_apps_tab_margin_top"
-        android:background="@color/transparent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tabGravity="center"
-        app:tabIndicator="@drawable/t16a_shap_tab_indicator"
-        app:tabIndicatorColor="@color/t16a_tab_all_apps_color"
-        app:tabIndicatorFullWidth="false"
-        app:tabMaxWidth="0dp"
-        app:tabMode="scrollable"
-        app:tabRippleColor="@color/transparent"
-        app:tabSelectedTextColor="@color/t16a_tab_text_select_all_apps_color"
-        app:tabTextAppearance="@style/T16A_AppsCenterTabLayout"
-        app:tabTextColor="@color/t16a_tab_text_all_apps_color" />
+        android:layout_height="match_parent" />
 
-
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPager"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@+id/tabLayout" />
-
-    <ImageView
-        android:id="@+id/blur_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#4D000000"
-        android:visibility="gone" />
-
-    <LinearLayout
-        android:id="@+id/ll_uninstall"
-        android:layout_width="248px"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="gone">
-        <!-- 用于显示被长按图标的清晰版本 -->
-        <ImageView
-            android:id="@+id/clear_icon"
-            android:layout_width="156px"
-            android:layout_height="156px"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="32px"
-            android:scaleType="fitXY" />
-
-        <!-- 卸载按钮  android:drawablePadding="16px"-->
-        <TextView
-            android:id="@+id/uninstall_button"
-            android:layout_width="248px"
-            android:layout_height="128px"
-            android:background="@drawable/t16a_but_background"
-
-            android:drawableStart="@drawable/ic_uninstall"
-            android:drawablePadding="0px"
-            android:gravity="center"
-            android:text="卸载"
-            android:textColor="@color/app_item_txt_color"
-            android:textSize="36px" />
-    </LinearLayout>
-<!--    <TextView-->
-<!--        android:id="@+id/test"-->
-<!--        android:layout_width="248px"-->
-<!--        android:layout_height="148px"-->
-<!--        android:background="@drawable/t16a_but_background"-->
-<!--        android:layout_centerInParent="true"-->
-<!--        android:gravity="center"-->
-<!--        android:text="加载recyclerView"-->
-<!--        android:textColor="@color/app_item_txt_color"-->
-<!--        android:textSize="36px" />-->
 </RelativeLayout>
