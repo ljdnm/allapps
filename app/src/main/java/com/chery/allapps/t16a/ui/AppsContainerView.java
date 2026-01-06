@@ -100,6 +100,11 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
     private TextView hardwareTitle;
     private TextView hardwareContent;
 
+    // 拖拽编辑模式
+    private TextView btnFinish;
+    private boolean isEditMode = false;
+    private AppInfo draggedApp;
+
     public List<AppInfo> allApps = new ArrayList<>();
     private Map<String, AppInfo> installingApps = new HashMap<>();
 
@@ -184,6 +189,14 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
         indicator = findViewById(R.id.indicator);
         hardwareTitle = findViewById(R.id.hardwareTitle);
         hardwareContent = findViewById(R.id.hardwareContent);
+        btnFinish = findViewById(R.id.btn_finish);
+
+        // 设置完成按钮点击事件
+        if (btnFinish != null) {
+            btnFinish.setOnClickListener(v -> {
+                finishEditMode();
+            });
+        }
 
         // 设置拖拽指示器的触摸事件（绑定到触摸区域，而不是可见的指示条）
         View drawerTouchArea = findViewById(R.id.drawer_handle_touch_area);
@@ -809,6 +822,52 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
             }
         }
         return RecyclerView.NO_POSITION;
+    }
+
+    // 拖拽编辑模式相关方法
+    public void onDragStart(AppInfo appInfo) {
+        LogUtils.d(TAG, "onDragStart: " + appInfo.packageName);
+        draggedApp = appInfo;
+        if (!isEditMode) {
+            isEditMode = true;
+            showEditMode();
+        }
+    }
+
+    public void onDragEnd() {
+        LogUtils.d(TAG, "onDragEnd");
+        // 保持编辑模式，等待用户点击完成
+    }
+
+    private void showEditMode() {
+        LogUtils.d(TAG, "showEditMode");
+        if (btnFinish != null) {
+            btnFinish.setVisibility(View.VISIBLE);
+        }
+        // 显示所有应用的加号（除了被拖拽的应用）
+        showAddBadges();
+    }
+
+    private void finishEditMode() {
+        LogUtils.d(TAG, "finishEditMode");
+        isEditMode = false;
+        draggedApp = null;
+        if (btnFinish != null) {
+            btnFinish.setVisibility(View.GONE);
+        }
+        // 隐藏所有加号
+        hideAddBadges();
+    }
+
+    private void showAddBadges() {
+        if (allAppsRecycleViewAdapter == null) return;
+        LogUtils.d(TAG, "showAddBadges: calling adapter.showAddBadges, draggedApp=" + (draggedApp != null ? draggedApp.packageName : "null"));
+        allAppsRecycleViewAdapter.showAddBadges(draggedApp);
+    }
+
+    private void hideAddBadges() {
+        if (allAppsRecycleViewAdapter == null) return;
+        allAppsRecycleViewAdapter.hideAddBadges();
     }
 
     public void onMoveDragEnd() {

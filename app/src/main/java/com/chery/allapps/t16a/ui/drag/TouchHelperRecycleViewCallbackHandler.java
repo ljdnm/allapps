@@ -43,6 +43,8 @@ public class TouchHelperRecycleViewCallbackHandler {
                     AppInfo app = appsRecyclerAdapter.getAppAt(position);
                     if (app != null) {
                         LogUtils.d(TAG, "handleSelectedChanged Starting cross page drag for app: " + app.title);
+                        // 通知AppsContainerView开始拖拽
+                        appsRecycleViewFragment.onDragStart(app);
                         crossPageDragManager.startCrossPageDrag(pageIndex, position, app);
                     } else {
                         LogUtils.d(TAG, "handleSelectedChanged App is null at position: " + position);
@@ -55,6 +57,9 @@ public class TouchHelperRecycleViewCallbackHandler {
             if (viewHolder != null) {
                 viewHolder.itemView.setAlpha(1.0f);
             }
+
+            // 通知AppsContainerView拖拽结束
+            appsRecycleViewFragment.onDragEnd();
 
             if (appsRecyclerAdapter != null) {
 //                appsRecycleViewFragment.syncPageData(pageIndex, (List<AppInfo>) appsRecyclerAdapter.dataList);
