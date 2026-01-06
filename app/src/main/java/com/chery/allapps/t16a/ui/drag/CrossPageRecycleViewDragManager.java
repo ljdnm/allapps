@@ -3,9 +3,7 @@ package com.chery.allapps.t16a.ui.drag;
 
 import com.chery.allapps.t16a.bean.AppInfo;
 import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
-import com.chery.allapps.t16a.ui.view.HorizontalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.ui.view.PageRecyclerView;
-import com.chery.allapps.t16a.ui.view.VerticalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.utils.LogUtils;
 
 public class CrossPageRecycleViewDragManager {
@@ -74,22 +72,16 @@ public class CrossPageRecycleViewDragManager {
             return;
         }
 
-// 获取屏幕高度比例（以1080p为基准，适配2560高度）
+        // 获取屏幕高度比例（以1080p为基准，适配2560高度）
         float screenRatio = (float) pageRecyclerView.getHeight() / 1080f;
-//        int EDGE_THRESHOLD = (int) (150 * screenRatio); // 2560高度下≈348px
         int SCROLL_STEP = (int) (150 * screenRatio);    // 2560高度下≈348px
 
         int recyclerViewHeight = pageRecyclerView.getHeight();
-        // 2. 获取LayoutManager页面信息
-        VerticalPager6Col3RowLayoutManager layoutManager =
-                (VerticalPager6Col3RowLayoutManager) pageRecyclerView.getLayoutManager();
-        if (layoutManager == null) return;
+        // 简化：不需要跨页拖拽，直接处理普通滚动
         if (y < EDGE_THRESHOLD) {
-//            pageRecyclerView.smoothScrollBy(0, -SCROLL_STEP);
-            layoutManager.scrollToPage(layoutManager.getCurrentPage() - 1);
+            pageRecyclerView.smoothScrollBy(0, -SCROLL_STEP);
         } else if (y > recyclerViewHeight - EDGE_THRESHOLD) {
-//            pageRecyclerView.smoothScrollBy(0, SCROLL_STEP);
-            layoutManager.scrollToPage(layoutManager.getCurrentPage() + 1);
+            pageRecyclerView.smoothScrollBy(0, SCROLL_STEP);
         }
 
     }
@@ -114,16 +106,13 @@ public class CrossPageRecycleViewDragManager {
         if (pageRecyclerView == null) return;
 
         int recyclerViewHeight = pageRecyclerView.getHeight();
-        int scrollY = pageRecyclerView.getScrollY();
-        int maxScrollY = ((VerticalPager6Col3RowLayoutManager) pageRecyclerView.getLayoutManager()).getTotalPages() * recyclerViewHeight - recyclerViewHeight;
-
 
         // 上边缘：拖拽到上侧150px内，且可上滚
-        if (y < EDGE_THRESHOLD && scrollY > 0) {
+        if (y < EDGE_THRESHOLD && pageRecyclerView.canScrollVertically(-1)) {
             pageRecyclerView.smoothScrollBy(0, -50); // 上滚50px（步长可调）
         }
         // 下边缘：拖拽到下侧150px内，且可下滚
-        else if (y > recyclerViewHeight - EDGE_THRESHOLD && scrollY < maxScrollY) {
+        else if (y > recyclerViewHeight - EDGE_THRESHOLD && pageRecyclerView.canScrollVertically(1)) {
             pageRecyclerView.smoothScrollBy(0, 50); // 下滚50px
         }
     }

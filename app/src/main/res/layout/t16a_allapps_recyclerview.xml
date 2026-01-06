@@ -9,7 +9,10 @@
         android:layout_marginLeft="0px"
         android:layout_width="match_parent"
         android:background="@color/transparent"
-        android:layout_height="900px" />
+        android:layout_height="900px"
+        android:scrollbarThumbVertical="@android:color/transparent"
+        android:scrollbarTrackVertical="@android:color/transparent"
+        />
 
     <com.chery.allapps.t16a.ui.view.PageIndicatorView
         android:id="@+id/indicator"

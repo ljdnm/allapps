@@ -34,10 +34,8 @@ import com.chery.allapps.t16a.ui.drag.LongPressRecyclerViewHandler;
 import com.chery.allapps.t16a.ui.drag.TouchHelperRecycleViewFactory;
 import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
 import com.chery.allapps.t16a.ui.view.CallBack;
-import com.chery.allapps.t16a.ui.view.HorizontalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.ui.view.PageIndicatorView;
 import com.chery.allapps.t16a.ui.view.PageRecyclerView;
-import com.chery.allapps.t16a.ui.view.VerticalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.utils.LogUtils;
 import com.google.android.material.tabs.TabLayout;
 
@@ -123,13 +121,9 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
             LogUtils.d(TAG, "initViews ");
             allAppsRecyclerView = view.findViewById(R.id.cusom_swipe_view);
             indicator = view.findViewById(R.id.indicator);
-            // 设置指示器
-            allAppsRecyclerView.setIndicator(indicator);
-            // 设置行数和列数
+            // 设置行数和列数（6列布局）
             allAppsRecyclerView.setPageSize(3, 6);
-//            if(rootViewpager==null){
-//                ?
-//            }
+
             rl_all_apps_root = rootViewpager.getRootView().findViewById(R.id.rl_all_apps_root);
             ll_uninstall = rootViewpager.getRootView().findViewById(R.id.ll_uninstall);
             blurOverlay = rootViewpager.getRootView().findViewById(R.id.blur_overlay);
@@ -174,7 +168,7 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
                 allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
                 allAppsRecyclerView.setPageSize(3, 6);
             }else{
-                allAppsRecyclerView.update();
+//                allAppsRecyclerView.update();
                 allAppsRecycleViewAdapter.updateApps(allApps);
             }
 
@@ -789,31 +783,15 @@ public class AppsRecycleViewFragment extends Fragment implements AppDataListener
     @Override
     public void onResume() {
         super.onResume();
-        // 恢复RecyclerView的LayoutManager状态
-        if (allAppsRecyclerView != null) {
-            VerticalPager6Col3RowLayoutManager layoutManager =
-                    (VerticalPager6Col3RowLayoutManager) allAppsRecyclerView.getLayoutManager();
-            if (layoutManager != null) {
-                // 强制重新计算页面宽度和滚动偏移
-                layoutManager.requestLayout();
-                // 重置触摸状态（避免状态残留）
-                allAppsRecyclerView.dispatchTouchEvent(MotionEvent.obtain(
-                        SystemClock.uptimeMillis(),
-                        SystemClock.uptimeMillis(),
-                        MotionEvent.ACTION_CANCEL,
-                        0, 0, 0
-                ));
-                if(isAdapterAttached(allAppsRecyclerView)){
-                    LogUtils.d(TAG,"setAdapter(allAppsRecycleViewAdapter) size=" +(allApps!=null?allApps.size():"null"));
-                    allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
-                }
-                if(allAppsRecycleViewAdapter!=null){
-                    allAppsRecycleViewAdapter.notifyDataSetChanged();
-                }
+        // 简化：不需要复杂的布局管理器状态恢复
+        if (allAppsRecyclerView != null && allAppsRecycleViewAdapter != null) {
+            if(isAdapterAttached(allAppsRecyclerView)){
+                LogUtils.d(TAG,"setAdapter(allAppsRecycleViewAdapter) size=" +(allApps!=null?allApps.size():"null"));
+                allAppsRecyclerView.setAdapter(allAppsRecycleViewAdapter);
             }
+            allAppsRecycleViewAdapter.notifyDataSetChanged();
         }
         LogUtils.d(TAG,"AppsRecycleViewFragment onResume appsize=" +(allApps!=null?allApps.size():"null"));
-
     }
 
     // 2. 更详细的检查方法

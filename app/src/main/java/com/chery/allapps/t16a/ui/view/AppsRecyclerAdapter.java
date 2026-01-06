@@ -108,7 +108,7 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
                 // 更新界面上发生改变的Item
                 notifyItemRangeChanged(position, currentPage * spanRow * spanColumn);
                 // 更新页码指示器
-                pageRecyclerView.update();
+//                pageRecyclerView.update();
             }
         }
 

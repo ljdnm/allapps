@@ -9,8 +9,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chery.allapps.t16a.ui.AppsRecycleViewFragment;
 import com.chery.allapps.t16a.ui.view.AppsRecyclerAdapter;
-import com.chery.allapps.t16a.ui.view.HorizontalPager6Col3RowLayoutManager;
-import com.chery.allapps.t16a.ui.view.VerticalPager6Col3RowLayoutManager;
 import com.chery.allapps.t16a.utils.LogUtils;
 
 
@@ -36,8 +34,6 @@ public class TouchHelperRecycleViewFactory {
             public boolean onMove(@NonNull RecyclerView recyclerView,
                                 @NonNull RecyclerView.ViewHolder source,
                                 @NonNull RecyclerView.ViewHolder target) {
-                VerticalPager6Col3RowLayoutManager layoutManager = (VerticalPager6Col3RowLayoutManager) recyclerView.getLayoutManager();
-                if (layoutManager == null) return false;
                 LogUtils.d(TAG, "onMove start ");
                 appsRecycleViewFragment.hideLongPressOverlay();
 
