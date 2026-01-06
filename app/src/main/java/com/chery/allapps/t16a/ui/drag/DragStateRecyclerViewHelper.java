@@ -22,7 +22,8 @@ public class DragStateRecyclerViewHelper {
             }
         }
 
-        adapter.notifyDataSetChanged();
+        // 不在这里调用 notifyDataSetChanged()，避免在 RecyclerView 布局过程中崩溃
+        // adapter 将在合适的时候（如拖拽结束后的 hideAddBadges 中）调用 notifyDataSetChanged()
         LogUtils.d(TAG, "All drag states reset completed");
     }
 

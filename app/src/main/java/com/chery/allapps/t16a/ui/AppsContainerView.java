@@ -865,7 +865,7 @@ public class AppsContainerView extends RelativeLayout implements AppDataListener
         allAppsRecycleViewAdapter.showAddBadges(draggedApp);
     }
 
-    private void hideAddBadges() {
+    public void hideAddBadges() {
         if (allAppsRecycleViewAdapter == null) return;
         allAppsRecycleViewAdapter.hideAddBadges();
     }

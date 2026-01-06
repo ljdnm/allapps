@@ -4,6 +4,8 @@ import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
@@ -55,6 +57,9 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     // 编辑模式状态
     private boolean isEditMode = false;
     private AppInfo draggedApp = null;
+
+    // 用于延迟 UI 更新的 Handler
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
 
     public AppsRecyclerAdapter(List<AppInfo> data, CallBack callBack, int row, int col, PageRecyclerView  pageRecyclerView, DragController dragController, AppsContainerView appsRecycleViewFragment) {
@@ -184,7 +189,7 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         private View progressOverlay;
         private TextView progressText;
         private PureVerticalProgressBar  downloadProgress;
-        AppsContainerView appsRecycleViewFragment;
+        public AppsContainerView appsRecycleViewFragment;
         private ImageView loadingImage;
         LinearLayout llAppitemRoot;
         private TextView addBadge; // 编辑模式加号
@@ -376,35 +381,18 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
     // 显示加号（除了被拖拽的应用和系统应用）
     public void showAddBadges(AppInfo draggedApp) {
         LogUtils.d(TAG, "showAddBadges: draggedApp=" + (draggedApp != null ? draggedApp.packageName : "null"));
+        LogUtils.d(TAG, "showAddBadges: total apps=" + getItemCount() + ", visible children=" + pageRecyclerView.getChildCount());
         this.isEditMode = true;
         this.draggedApp = draggedApp;
 
-        // 遍历当前所有可见的ViewHolder，直接更新可见视图
-        for (int i = 0; i < pageRecyclerView.getChildCount(); i++) {
-            View child = pageRecyclerView.getChildAt(i);
-            RecyclerView.ViewHolder holder = pageRecyclerView.getChildViewHolder(child);
-            if (holder instanceof AppViewHolder) {
-                AppViewHolder appHolder = (AppViewHolder) holder;
-                int position = holder.getAdapterPosition();
-                if (position == RecyclerView.NO_POSITION) continue;
-
-                AppInfo appInfo = dataList.get(position);
-                LogUtils.d(TAG, "showAddBadges - position " + position + ": " + appInfo.title + ", isSystem=" + appInfo.isSystemApp);
-
-                // 只有不是被拖拽的应用且不是系统应用才显示加号
-                if (!appInfo.isSystemApp && (draggedApp == null || !appInfo.packageName.equals(draggedApp.packageName))) {
-                    if (appHolder.addBadge != null) {
-                        appHolder.addBadge.setVisibility(View.VISIBLE);
-                        LogUtils.d(TAG, "showAddBadges - 显示加号: " + appInfo.title);
-                    }
-                } else {
-                    if (appHolder.addBadge != null) {
-                        appHolder.addBadge.setVisibility(View.GONE);
-                        LogUtils.d(TAG, "showAddBadges - 隐藏加号: " + appInfo.title + " (isSystem=" + appInfo.isSystemApp + ")");
-                    }
-                }
-            }
-        }
+        // 使用 Handler.post 延迟调用，避免在 RecyclerView 拖拽或布局过程中调用 notifyDataSetChanged
+//        uiHandler.post(() -> {
+//            LogUtils.d(TAG, "showAddBadges: Calling notifyDataSetChanged to refresh all ViewHolders");
+//            notifyDataSetChanged();
+//        });
+        // 【关键修改】不使用 notifyDataSetChanged，而是直接更新可见的 Item
+        // 这样避免了在拖拽过程中 RecyclerView 重新布局导致的显示异常
+        updateVisibleItemsBadges();
     }
 
     // 隐藏所有加号
@@ -413,29 +401,46 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
         this.isEditMode = false;
         this.draggedApp = null;
 
-        for (int i = 0; i < pageRecyclerView.getChildCount(); i++) {
+        // 使用 Handler.post 延迟调用，避免在 RecyclerView 拖拽或布局过程中调用 notifyDataSetChanged
+//        uiHandler.post(() -> {
+//            LogUtils.d(TAG, "hideAddBadges: Calling notifyDataSetChanged to refresh all ViewHolders");
+//            notifyDataSetChanged();
+//        });
+        updateVisibleItemsBadges();
+    }
+    // 新增：只更新当前屏幕可见 View 的加号状态
+    private void updateVisibleItemsBadges() {
+        if (pageRecyclerView == null) return;
+
+        int childCount = pageRecyclerView.getChildCount();
+        for (int i = 0; i < childCount; i++) {
             View child = pageRecyclerView.getChildAt(i);
             RecyclerView.ViewHolder holder = pageRecyclerView.getChildViewHolder(child);
+
             if (holder instanceof AppViewHolder) {
-                AppViewHolder appHolder = (AppViewHolder) holder;
-                if (appHolder.addBadge != null) {
-                    appHolder.addBadge.setVisibility(View.GONE);
+                int position = holder.getAdapterPosition();
+                // 确保位置有效且在数据范围内
+                if (position != RecyclerView.NO_POSITION && position < dataList.size()) {
+                    AppInfo appInfo = dataList.get(position);
+                    updateBadgeVisibility((AppViewHolder) holder, appInfo);
                 }
             }
         }
     }
-
     // 更新单个ViewHolder的加号状态（在onBindViewHolder时调用）
     private void updateBadgeVisibility(AppViewHolder holder, AppInfo appInfo) {
         if (isEditMode) {
             // 编辑模式下，非系统应用且不是被拖拽的应用才显示加号
-            if (!appInfo.isSystemApp && (draggedApp == null || !appInfo.packageName.equals(draggedApp.packageName))) {
+//            if (!appInfo.isSystemApp && (draggedApp == null || !appInfo.packageName.equals(draggedApp.packageName))) {
+            if ((draggedApp == null || !appInfo.packageName.equals(draggedApp.packageName))) {
                 if (holder.addBadge != null) {
                     holder.addBadge.setVisibility(View.VISIBLE);
+                    LogUtils.d(TAG, "updateBadgeVisibility: SHOW badge for " + appInfo.title + ", isSystem=" + appInfo.isSystemApp);
                 }
             } else {
                 if (holder.addBadge != null) {
                     holder.addBadge.setVisibility(View.GONE);
+                    LogUtils.d(TAG, "updateBadgeVisibility: HIDE badge for " + appInfo.title + ", isSystem=" + appInfo.isSystemApp);
                 }
             }
         } else {
@@ -445,7 +450,22 @@ public class AppsRecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
             }
         }
     }
+    // 【新增方法】处理物理拖拽结束，但保持编辑模式
+    public void onPhysicalDragEnded() {
+        LogUtils.d(TAG, "onPhysicalDragEnded: Keeping EditMode TRUE, but clearing draggedApp");
 
+        // 1. 保持 isEditMode = true (不需要改动)
+
+        // 2. 清除当前拖拽对象的记录
+        // 这样做的目的是：刚才被拖着的 App 已经落地了，它现在也应该显示加号了
+        this.draggedApp = null;
+
+        // 3. 刷新可见列表的加号状态
+        // 这一步很重要，因为刚才被拖拽的 Item 之前是被隐藏加号的，现在需要刷出来
+        updateVisibleItemsBadges(); // 使用上一条回答中建议的优化方法
+        // 如果你没有实现 updateVisibleItemsBadges，这里可以使用 notifyDataSetChanged();
+        // uiHandler.post(() -> notifyDataSetChanged());
+    }
     public boolean isEditMode() {
         return isEditMode;
     }
